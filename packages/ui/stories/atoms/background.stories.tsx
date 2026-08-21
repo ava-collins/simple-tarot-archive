@@ -17,7 +17,7 @@ const styles = StyleSheet.create({
 });
 
 const meta = {
-    title: 'Atoms/Dev/Background',
+    title: 'Atoms/Background',
     component: Background,
     parameters: {
         docs: {

@@ -35,9 +35,8 @@ AWS infrastructure, and shared React Native component libraries.
 `apps/api` is an Express REST API for generated tarot readings. It exposes
 `GET /health`, `GET /avatars`, `POST /readings`, and `GET /readings`. The development definition
 also includes an authenticated, non-persisting `POST /reading-evaluations` route for the private
-evaluation workflow. The development route is deployed and verified. It
-validates Cognito JWT tokens to support authenticated reading persistence to
-DynamoDB and reading history retrieval. It includes a local development mode
+evaluation workflow. The API validates Cognito JWT tokens to support authenticated reading persistence to
+DynamoDB and reading history retrieval. The API also includes a local development mode
 and can call Bedrock Knowledge Bases in Bedrock runtime mode.
 
 `apps/tarot` is the Expo Router React Native mobile app. It owns app routing,
@@ -89,7 +88,7 @@ messages.
 | ---------------------------------------- | ------------------------------------------------------------------------- |
 | [Tarot App](./apps/tarot/README.md)      | Expo SDK 57 app — routes, auth/session, navigation, Server Functions      |
 | [REST API](./apps/api/README.md)         | Reading generation — endpoints, auth modes, Bedrock config, avatar images |
-| [Infrastructure](./apps/infra/README.md) | CDK stacks — explicit dev/prod selection and distinct resources          |
+| [Infrastructure](./apps/infra/README.md) | CDK stacks — explicit dev/prod selection and distinct resources           |
 
 ### Shared Packages
 
@@ -136,7 +135,6 @@ messages.
 -   [Explicit Bedrock Retrieval and Converse Implementation Plan](./docs/superpowers/plans/2026-07-18-explicit-retrieval-converse.md) — historical four-checkpoint implementation and development verification record; use the durable [Bedrock RAG architecture](./docs/bedrock_rag_api_integration.md) for current operations
 -   [Deterministic Composer Runtime Design](./docs/superpowers/specs/2026-07-18-deterministic-composer-runtime-design.md) — historical approved design for the implemented composer runtime; use the durable [runtime architecture](./docs/deterministic-composer-runtime.md) for current behavior
 -   [Deterministic Composer Runtime Implementation Plan](./docs/superpowers/plans/2026-07-18-deterministic-composer-runtime.md) — historical checkpoint plan and rollout record; use the durable [runtime architecture](./docs/deterministic-composer-runtime.md) for current operations
-
 
 # Copyright
 
