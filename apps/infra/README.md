@@ -239,16 +239,13 @@ are loaded from the file matching the explicit CDK environment:
 -   `apps/infra/.env.dev`
 -   `apps/infra/.env.prod`
 
-For an existing checkout, preserve the current dev values with a one-time
-non-destructive copy:
+Both real environment files are ignored by git. Do not print or commit them.
 
-```sh
-cp apps/infra/.env apps/infra/.env.dev
-```
-
-Add or update `SIMPLE_TAROT_ENV=dev` in `.env.dev`, verify the copied values,
-and only then remove the obsolete `.env` manually. Do not print or commit the
-real file. Both real environment files are ignored by git.
+Note that `lib/config.ts` reads these as **files**, parsing
+`apps/infra/.env.<environment>` directly rather than reading the process
+environment. Exporting a `SIMPLE_TAROT_*` variable in your shell has no effect
+on a CDK command; the value must be in the file. The only process-environment
+value the CDK app reads is `CDK_DEFAULT_ACCOUNT`.
 
 For a new environment file, copy the matching template:
 
@@ -273,6 +270,7 @@ The example file lists required variable names only:
 -   `SIMPLE_TAROT_BEDROCK_EMBEDDING_MODEL_ID`
 -   `SIMPLE_TAROT_BEDROCK_EMBEDDING_DIMENSIONS`
 -   `SIMPLE_TAROT_BEDROCK_GENERATION_MODEL_ID`
+
 
 Do not commit real environment values.
 

@@ -15,11 +15,32 @@ The package exists so card rendering is separate from `@simpletarot/hooks`. `@si
 
 ## Contents
 
-`src/cards` holds the generated React Native SVG card components, one folder per suite (`major-arcana`, `wands`, `cups`, `swords`, `coins`) plus `cards.index.json`. This directory is generated from raw SVG source files and is intentionally ignored by git.
+`src/cards` holds the generated React Native SVG card components, one folder per suite (`major-arcana`, `wands`, `cups`, `swords`, `coins`) plus `cards.index.json`. It is generated from raw SVG source files by the script below, and the generated output **is committed** — consumers and CI do not regenerate it, and you do not need the private SVG sources to build or run the app. Regenerate and commit the result only when the artwork or the deck changes.
 
-`src/use-svg-cards.tsx` provides `useSvgCards`, which maps a tarot deck index to the matching generated card component.
+`src/card-names.ts` holds `CARD_NAMES`, the 78 display names in deck-index order. It is exported through the `./card-names` subpath rather than the package root, so consumers import it as `@simpletarot/cards/card-names`. `packages/hooks` uses it to name a drawn card.
+
+`src/use-svg-cards.tsx` provides `useSvgCards`, which maps a tarot deck index to the matching generated card component. **Despite the `use` prefix it is not a React hook** — it calls no hooks, holds no state, and simply indexes an array and returns an element. The rules of hooks do not apply to it: it is safe to call conditionally, inside a loop, or outside a component. It returns `null` for an index outside `0..77`.
 
 `scripts/generate-cards.mjs` provides the SVGR generator that transforms raw SVG files into the components under `src/cards`.
+
+### Deck index ordering
+
+The deck index is a contract shared across four places, and they must stay aligned:
+
+- the `cardComponents` array in `src/use-svg-cards.tsx`
+- `CARD_NAMES` in `src/card-names.ts`
+- `src/cards/cards.index.json`
+- the `0..77` range check in `apps/tarot/src/app/readings/single-card/result.tsx`
+
+| Index range | Cards |
+| --- | --- |
+| 0–21 | Major Arcana, Fool through Universe |
+| 22–35 | Wands, Ace through King |
+| 36–49 | Cups, Ace through King |
+| 50–63 | Swords, Ace through King |
+| 64–77 | Coins, Ace through King |
+
+Each suit runs Ace, 2–10, Page, Knight, Queen, King. Inserting or reordering a card shifts every index after it, which silently remaps names to artwork and invalidates any persisted `cardIndex` already stored in reading history. Treat the ordering as append-only.
 
 ## Usage
 

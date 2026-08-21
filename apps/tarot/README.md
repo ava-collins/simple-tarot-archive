@@ -29,6 +29,26 @@ The full mapping is documented in
 For preview and testing builds, create the same `EXPO_PUBLIC_*` values in the
 appropriate EAS environment.
 
+## Authentication
+
+Sign-in and sign-up use **Cognito's API directly with a username and password**,
+not the hosted OAuth UI. `src/auth/cognito-password-auth.ts` calls Cognito to
+authenticate, register, confirm a sign-up, and refresh a session. Only sign-out
+opens a browser session, against the hosted logout URL.
+
+This matters when reading the config contract: the hosted-UI values are still
+required and still configured, but the authorization-code flow is not the path
+the app currently takes. The `/auth/callback` route exists and is wired, and the
+password flow never navigates to it.
+
+ID token claims are decoded client-side for display only. They are never
+verified in the app and never used for an authorization decision — every
+authorization decision belongs to API Gateway and the API. See
+[Security Baseline](../../docs/security_baseline.md).
+
+Tokens are stored with `expo-secure-store` via `src/auth/token-storage.ts` and
+refreshed 60 seconds ahead of expiry.
+
 ## API Public Config
 
 Reading generation, reading history, and avatar discovery call the deployed API
@@ -62,10 +82,28 @@ remains available as a rollback path. See
 [RSC Readings and Avatars Pilot](../../docs/rsc-readings-and-avatars-pilot.md)
 for the rollout scope, beta limitations, and rollback notes.
 
-## Reading History
+## Reading Flows
 
-Signed-in users can generate a one-card reading and view saved reading history.
-The mobile app calls:
+**`/readings/single-card` is the canonical MVP flow.** It is what `QuickNav`
+reaches, and it is the flow to extend or debug unless you have a reason to do
+otherwise. It renders `SingleCardReadingScreen`, takes no question input, and on
+completion navigates to `/readings/single-card/result`, passing the card data as
+URL search params. The result route re-validates them and redirects back if they
+are missing or out of range.
+
+`/readings/new` is a **secondary entry point**, reachable only from the history
+screen. It accepts a question, and renders the result inline instead of
+navigating. It predates the single-card flow and is a candidate for removal;
+treat it as legacy rather than as a second supported path.
+
+Card selection happens **client-side**, in `createOneCardReadingRequest` from
+`@simpletarot/hooks/server` — the API receives an already-chosen card. Note that
+`reversed` is currently hardcoded to `false`, so reversals are never generated,
+even though the API contract, the result screen's rotation, and the card SVGs all
+support them. A full shuffle-and-reverse implementation exists in the hooks
+package but is not exported.
+
+Both flows call:
 
 - `POST /readings` to generate and persist a reading
 - `GET /readings` to fetch only the signed-in user's successful readings,
@@ -75,8 +113,8 @@ Failed generation attempts are persisted by the API for support/admin use but
 are not shown in the mobile history screen.
 
 Reading routes should stay thin: gather auth/navigation/server action
-callbacks, then pass typed props to `ReadingHistoryScreen` or `NewReadingScreen`
-from `@simpletarot/ui`.
+callbacks, then pass typed props to the screen components from
+`@simpletarot/ui`.
 
 ## Commands
 
@@ -91,6 +129,19 @@ yarn workspace tarot lint
 yarn workspace tarot test
 yarn workspace tarot build-types
 ```
+
+## Validation
+
+```sh
+yarn workspace tarot test
+yarn workspace tarot build-types
+yarn lint
+```
+
+Tests cover the API config reader, the Cognito config and password-auth
+clients, token storage, the readings and avatars server actions, and the
+reading-history hook. There is no UI snapshot suite here — presentation is
+covered by Storybook in `packages/ui`.
 
 ## Notes
 
