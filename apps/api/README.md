@@ -21,7 +21,7 @@ from Google Images via SerpAPI. Requires `SERPAPI_API_KEY` in the environment;
 returns an empty array when the key is absent so the app degrades gracefully to
 the default placeholder image. The Expo app currently reaches this route through
 an RSC Server Function; see
-[RSC Readings and Avatars Pilot](../../docs/rsc-readings-and-avatars-pilot.md).
+[Server Functions Architecture](../../docs/server-functions-architecture.md).
 
 `POST /readings` accepts a spread, ordered card items, reversed flags, and an
 optional question. The route validates input, then either uses the legacy local
@@ -51,7 +51,7 @@ app or the public reading contract.
 The API also maintains a minimal user profile item when successful readings are
 saved. See [User Reading Persistence](../../docs/user_reading_persistence.md)
 for table keys, profile fields, and AWS CLI inspection commands. See
-[RSC Readings and Avatars Pilot](../../docs/rsc-readings-and-avatars-pilot.md)
+[Server Functions Architecture](../../docs/server-functions-architecture.md)
 for the mobile Server Function boundary around readings and avatar discovery.
 
 ## Response and Error Contracts

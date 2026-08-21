@@ -68,7 +68,7 @@ the shared clients from `@simpletarot/hooks/server`. The app sends the Cognito
 access token in the `Authorization` header for reading requests and RSC-backed
 avatar discovery.
 
-## RSC Pilot
+## Server Functions
 
 Readings and avatar thumbnail discovery use Expo Server Functions while auth,
 SecureStore, navigation, and app route composition stay in the Expo app. The
@@ -76,11 +76,11 @@ routes consume full mobile screens from `@simpletarot/ui`; Server Functions wrap
 the shared clients and request builders from `@simpletarot/hooks/server`; client
 adapters use React hooks from `@simpletarot/hooks/client`.
 
-The legacy REST/mock avatar path remains available through the `AvatarRollback`
-UI wrapper and `useAvatarImage` hook, and the legacy reading history hook
-remains available as a rollback path. See
-[RSC Readings and Avatars Pilot](../../docs/rsc-readings-and-avatars-pilot.md)
-for the rollout scope, beta limitations, and rollback notes.
+Route-level React Server Components are not enabled — these two flows are the
+only server-side surface, and every route file remains a client component. See
+[Server Functions Architecture](../../docs/server-functions-architecture.md)
+for the ownership split, the `avatarSlot` pattern, and the status of the
+remaining legacy modules.
 
 ## Reading Flows
 

@@ -335,7 +335,7 @@ Use `apps/tarot/.env.local.example` as the local template. The real
 
 The Expo RSC pilot still consumes the existing `ApiUrl` through Server
 Functions rather than replacing the API Gateway/Lambda deployment. See
-[RSC Readings and Avatars Pilot](../../docs/rsc-readings-and-avatars-pilot.md)
+[Server Functions Architecture](../../docs/server-functions-architecture.md)
 for the current boundary and release limitations.
 
 ## Commands
