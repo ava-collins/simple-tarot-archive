@@ -3,6 +3,7 @@
 `apps/api` is the REST backend for the Bedrock RAG tarot reading MVP.
 
 -   [Endpoints](#endpoints)
+-   [Response and Error Contracts](#response-and-error-contracts)
 -   [Local Mode](#local-mode)
 -   [Bedrock Mode](#bedrock-mode)
 -   [Commands](#commands)
@@ -20,7 +21,7 @@ from Google Images via SerpAPI. Requires `SERPAPI_API_KEY` in the environment;
 returns an empty array when the key is absent so the app degrades gracefully to
 the default placeholder image. The Expo app currently reaches this route through
 an RSC Server Function; see
-[RSC Readings and Avatars Pilot](../../docs/rsc-readings-and-avatars-pilot.md).
+[Server Functions Architecture](../../docs/server-functions-architecture.md).
 
 `POST /readings` accepts a spread, ordered card items, reversed flags, and an
 optional question. The route validates input, then either uses the legacy local
@@ -50,8 +51,43 @@ app or the public reading contract.
 The API also maintains a minimal user profile item when successful readings are
 saved. See [User Reading Persistence](../../docs/user_reading_persistence.md)
 for table keys, profile fields, and AWS CLI inspection commands. See
-[RSC Readings and Avatars Pilot](../../docs/rsc-readings-and-avatars-pilot.md)
+[Server Functions Architecture](../../docs/server-functions-architecture.md)
 for the mobile Server Function boundary around readings and avatar discovery.
+
+## Response and Error Contracts
+
+Three behaviors here are easy to assume wrongly. Each is deliberate, and each has bitten before.
+
+**`readingId` is not unique.** It is derived deterministically from the generation mode, the
+spread, and the card indices, so the same cards drawn twice produce the same `readingId` — across
+repeat readings and across different users. It identifies a *reading shape*, not a stored record.
+Persisted history rows stay distinct because the DynamoDB sort key prefixes it with the creation
+timestamp. Do not treat it as a primary key, a deduplication key, or a cache key.
+
+**There are two error shapes, not one.** Request validation failures return a list:
+
+```json
+{ "errors": ["spread must be a non-empty string"] }
+```
+
+Every other failure returns a coded object:
+
+```json
+{ "code": "COMPOSER_UNAVAILABLE", "message": "...", "retryable": true }
+```
+
+The shared client in `@simpletarot/hooks` reads only `message`, so a validation failure surfaces
+in the app as a generic status-code error rather than a field-level message. Anything needing
+per-field feedback must validate client-side as well.
+
+**Error dispatch keys off `error.name`, not the class.** The handler matches the string in
+`error.name` to choose a status and code. A new error class that does not set `name` explicitly
+falls through to a 500, even when it extends an existing error type. Set `name` in the
+constructor.
+
+Coded responses in use: `401 UNAUTHORIZED`, `429 BEDROCK_THROTTLED`, `400 INVALID_COMPOSER_REQUEST`,
+`503 COMPOSER_UNAVAILABLE`, `503 BEDROCK_RETRIEVAL_UNAVAILABLE`, `503 BEDROCK_GENERATION_UNAVAILABLE`,
+and `500 INTERNAL_SERVER_ERROR`. The three 503s carry `retryable: true`.
 
 ## Local Mode
 
@@ -62,6 +98,11 @@ Bedrock access. Set it explicitly after copying the Bedrock-first example:
 cp apps/api/.env.example apps/api/.env
 BEDROCK_RUNTIME_MODE=local yarn api:dev
 ```
+
+Local readings are deterministic fixtures: `modelId` is `local-test-variant-1` for a
+single-item request and `local-test-variant-2` for multi-item requests. To exercise the failure
+path without Bedrock, send the reserved question `__simple_tarot_local_failure__`, which forces a
+generation error and a 500 response.
 
 To exercise authenticated persistence locally, configure Cognito auth and the
 user-data table env vars in `apps/api/.env`.

@@ -34,7 +34,7 @@ export default function ReadingHistoryRoute() {
             readings={readings.map(reading => ({
                 createdAtLabel: formatCreatedAt(reading.createdAt),
                 key: reading.createdAt,
-                question: reading.question ?? 'Reading without a question',
+                question: reading.question ?? 'Single Card Reading',
                 spread: reading.spread,
                 summary: reading.summary
             }))}

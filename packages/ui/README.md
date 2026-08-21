@@ -26,11 +26,17 @@ auth and tarot reading flows.
 `LoginForm`, `SignupForm`, `ForgotPasswordForm`, `UserAccount`, `Shuffle`,
 `DealCards`, `NewReading`, `ReadingHistoryList`, and `NewReadingForm`.
 
-`stories/screens` provides the top-level mobile screens consumed by
-`apps/tarot`: `AccountScreen`, `LoginScreen`, `SignupScreen`,
-`ForgotPasswordScreen`, `CognitoSignInScreen`, `AuthCallbackScreen`,
-`SignOutScreen`, `LogoutCallbackScreen`, `ReadingHistoryScreen`,
-`NewReadingScreen`, and `HomeScreen`.
+`stories/screens` provides the top-level mobile screens. Eleven are exported and
+consumed by `apps/tarot`: `AccountScreen`, `LoginScreen`, `SignupScreen`,
+`CognitoSignInScreen`, `AuthCallbackScreen`, `SignOutScreen`,
+`LogoutCallbackScreen`, `ReadingHistoryScreen`, `NewReadingScreen`,
+`SingleCardReadingScreen`, and `SingleCardResultScreen`. The two single-card
+screens are the MVP reading flow; see
+[the app's reading flows](../../apps/tarot/README.md#reading-flows).
+
+`ForgotPasswordScreen` and `HomeScreen` also live here but are **not exported**
+from `index.tsx`, so the app cannot reach them. They exist in Storybook only.
+Exporting either one is what makes it available to `apps/tarot`.
 
 `stories/templates` provides `MobileView`, the shared screen layout wrapper.
 
@@ -47,6 +53,24 @@ their direct element paths, such as `Screens/AccountScreen` or
 `Atoms/AvatarDisplay`. Components kept for same-day rollback use a `Rollback`
 suffix and `Element/Rollback/ComponentRollback` path. Storybook-only components
 that are not yet implemented in the app use `Element/Dev/Component`.
+
+### Export surface is the app boundary
+
+`index.tsx` exports **19 runtime values**, and that list is deliberately much
+smaller than the component tree: `MobileView`; the `AvatarDisplay`, `Button`,
+`FeedbackText`, and `Input` atoms; the `QuickNav` molecule; eleven screens; and
+`theme` plus `colors`. Matching `*Props` types are exported alongside.
+
+**No organism is exported, and neither are the card atoms** — `Card`,
+`CardDeck`, `CardDeal`, `Shuffle`, `DealCards`, and the forms are reachable only
+from inside this package and from Storybook. That is the intended boundary: the
+app composes screens, not parts of screens. If `apps/tarot` needs something
+smaller, the question to answer first is whether the composition belongs in a
+screen here instead.
+
+Adding a screen therefore means three things, not one: the component, an entry
+in `index.tsx`, and the `*.stories.tsx` plus `*.mdx` that
+`scripts/check-story-coverage.mjs` requires.
 
 `index.tsx` re-exports the screens and shared atoms consumed by `apps/tarot`. Molecules, organisms, and most atoms are internal building blocks composed by screens rather than exported directly — import components from `@simpletarot/ui` rather than reaching into `stories/`.
 
@@ -87,7 +111,7 @@ Live component reference:
 [Storybook UI Component Library](https://ava-collins.github.io/simple-tarot/)
 
 Built and deployed to GitHub Pages by the
-[Build and Deploy](https://github.com/avacollins/simple-tarot/actions/workflows/sb.yml)
+[Build and Deploy](https://github.com/ava-collins/simple-tarot/actions/workflows/sb.yml)
 workflow.
 
 ## Validation
@@ -103,9 +127,32 @@ yarn workspace @simpletarot/ui build-storybook
 yarn lint
 ```
 
-Focused interaction coverage lives in co-located Storybook `play` functions.
-For representative UI changes, also smoke-test the running Storybook and
-review the browser console.
+### How the interaction tests actually run
+
+Fifteen story files carry `play` functions, and `stories/tests` holds three
+dedicated screen suites (login, signup, forgot-password) that drive the forms
+with `userEvent` and assert against the shared `errorMessages` from
+`@simpletarot/hooks`. `stories/tests/force-reload-decorator.ts` forces a full
+page reload through `sessionStorage` so each play function starts from a clean
+mount.
+
+**There is no test runner wired up for these.** No Vitest addon or
+`test-runner` is configured, and root `yarn test` excludes this workspace
+entirely. They execute when a story is opened in the Storybook UI, or in CI by
+driving Storybook itself — not through any `yarn test` invocation. Treat them
+as executable documentation that a human or a browser must open.
+
+### What the guard scripts do and do not catch
+
+`check-story-coverage.mjs` validates against a **hardcoded list** of components
+and their required story variants, so it verifies the components it knows about
+rather than discovering new ones. A component added without being registered in
+that script passes. `stories/atoms/the-spread.tsx` is the current example — it
+has neither a `.stories.tsx` nor an `.mdx`, and all three guards still pass.
+When adding a component, add it to the script as well.
+
+None of the three guards runs as part of root `yarn build` or `yarn test`. They
+must be invoked explicitly, as above.
 
 Fallback background gradients and tarot/card visuals are intentional domain
 exceptions. Ordinary controls, text, borders, and fixtures must use theme

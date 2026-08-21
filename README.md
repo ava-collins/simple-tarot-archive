@@ -1,4 +1,4 @@
-# Simple Tarot Project Spec
+# Simple Tarot
 
 ## Overview
 
@@ -35,9 +35,8 @@ AWS infrastructure, and shared React Native component libraries.
 `apps/api` is an Express REST API for generated tarot readings. It exposes
 `GET /health`, `GET /avatars`, `POST /readings`, and `GET /readings`. The development definition
 also includes an authenticated, non-persisting `POST /reading-evaluations` route for the private
-evaluation workflow. The development route is deployed and verified. It
-validates Cognito JWT tokens to support authenticated reading persistence to
-DynamoDB and reading history retrieval. It includes a local development mode
+evaluation workflow. The API validates Cognito JWT tokens to support authenticated reading persistence to
+DynamoDB and reading history retrieval. The API also includes a local development mode
 and can call Bedrock Knowledge Bases in Bedrock runtime mode.
 
 `apps/tarot` is the Expo Router React Native mobile app. It owns app routing,
@@ -54,8 +53,8 @@ an S3 Vectors vector bucket and index, Bedrock Knowledge Base, S3 data
 source, IAM role, and CloudFormation outputs that hand off deployment values
 to the API and corpus operations.
 
-`docs` are a collection of documents that facilitate the planning and execution
-of the project as a whole.
+`docs` describes the system as it is built: architecture, contracts, operations,
+and the decisions behind them. It is reference material, not planning material.
 
 `packages/hooks` owns reusable API contracts, API clients, request builders,
 resource helpers, constants, and hooks. Its root export is server-safe; React
@@ -70,11 +69,11 @@ atoms, molecules, organisms, and mobile screen components consumed by the app.
 
 ## Github Actions
 
-[Build and Deploy](https://github.com/avacollins/simple-tarot/actions/workflows/sb.yml)
+[Build and Deploy](https://github.com/ava-collins/simple-tarot/actions/workflows/sb.yml)
 builds static storybook and deploys to
-[github pages](https://avacollins.github.io/simple-tarot).
+[github pages](https://ava-collins.github.io/simple-tarot).
 
-[Release](https://github.com/avacollins/simple-tarot/actions/workflows/semantic-release.yml)
+[Release](https://github.com/ava-collins/simple-tarot/actions/workflows/semantic-release.yml)
 Runs [semantic-release](https://github.com/semantic-release/semantic-release)
 and
 [conventional commits](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-conventionalcommits)
@@ -89,7 +88,7 @@ messages.
 | ---------------------------------------- | ------------------------------------------------------------------------- |
 | [Tarot App](./apps/tarot/README.md)      | Expo SDK 57 app — routes, auth/session, navigation, Server Functions      |
 | [REST API](./apps/api/README.md)         | Reading generation — endpoints, auth modes, Bedrock config, avatar images |
-| [Infrastructure](./apps/infra/README.md) | CDK stacks — explicit dev/prod selection and distinct resources          |
+| [Infrastructure](./apps/infra/README.md) | CDK stacks — explicit dev/prod selection and distinct resources           |
 
 ### Shared Packages
 
@@ -101,10 +100,12 @@ messages.
 
 ### Architecture
 
--   [RSC Readings and Avatars Pilot](./docs/rsc-readings-and-avatars-pilot.md) — package boundaries for Expo Server Function wrappers, shared reading/avatar clients and hooks, UI screens, and rollback; linked from [Tarot App](./apps/tarot/README.md#rsc-pilot), [REST API](./apps/api/README.md#endpoints), and [Infrastructure](./apps/infra/README.md#expo-contract)
+-   [Server Functions Architecture](./docs/server-functions-architecture.md) — package boundaries for Expo Server Function wrappers, shared reading/avatar clients and hooks, UI screens, the `avatarSlot` pattern, and the status of remaining legacy modules; linked from [Tarot App](./apps/tarot/README.md#server-functions), [REST API](./apps/api/README.md#endpoints), and [Infrastructure](./apps/infra/README.md#expo-contract)
+-   [Bedrock Platform Decisions](./docs/bedrock_platform_decisions.md) — why this region, generation model, embedding model, vector store, and chunking configuration; the IAM and CloudFormation constraints found while deploying them; and the superseded decisions older documents still describe
 -   [Bedrock RAG API Integration](./docs/bedrock_rag_api_integration.md) — current end-to-end flow from mobile request through shared deterministic execution, explicit Knowledge Base retrieval, bounded evidence, Converse generation, development-only evaluation, and CloudFormation wiring
 -   [Deterministic Composer Runtime](./docs/deterministic-composer-runtime.md) — implemented opaque active-bundle loading, deterministic card and relationship composition, evidence precedence, active-version filtering, safe metadata, development rollout, and rollback
 -   [Private Corpus Artifact Boundary](./docs/private-corpus-artifact-boundary.md) — public ownership and compatibility contract for approved opaque corpus artifacts without private source, compiler, or rule details
+-   [Security Baseline](./docs/security_baseline.md) — trust model, implemented controls, data retention, OWASP API Top Ten posture, and hardening planned before production
 -   [User Reading Persistence](./docs/user_reading_persistence.md) — DynamoDB single-table design, auth flow, S3 log structure, and AWS CLI inspection commands; see [Cognito → Expo Config Contract](./docs/cognito_expo_config_contract.md) for the auth identity source
 -   [Cognito → Expo Config Contract](./docs/cognito_expo_config_contract.md) — CDK output → `EXPO_PUBLIC_*` mapping and EAS delivery; used by [Infrastructure](./apps/infra/README.md#expo-contract) and [Tarot App](./apps/tarot/README.md)
 
@@ -117,26 +118,6 @@ messages.
 
 -   [Monorepository Orientation](./docs/yarn_workspace_dependency_goals.md) — workspace dependency rules, `workspace:*` protocol, peer/dev/runtime split
 -   [Commit Messages & Releases](./docs/semantic_release_commit_messages.md) — conventional commit format, type → semver mapping, valid scopes
-
-### Planning
-
--   [UI Storybook Final Verification Design](./docs/superpowers/specs/2026-07-27-ui-storybook-final-verification-design.md) — approved checkpoint-5 design for complete remediated-component stories, focused interaction tests, source guards, and representative browser smoke verification
--   [UI Storybook Final Verification Implementation Plan](./docs/superpowers/plans/2026-07-27-ui-storybook-final-verification.md) — checkpoint plan for remaining theme cleanup, explicit story coverage, focused interaction tests, browser smoke verification, and repository validation
--   [Screen State Composition Design](./docs/superpowers/specs/2026-07-27-screen-state-composition-design.md) — approved checkpoint-4 design for a discriminated `ScreenState` molecule, remaining screen-level atom migrations, and consistent full-screen states
--   [Screen State Composition Implementation Plan](./docs/superpowers/plans/2026-07-27-screen-state-composition.md) — checkpoint plan for the ScreenState guard, molecule, eight-screen migration, Storybook coverage, and verification
--   [Reading Tree Atom Migration Design](./docs/superpowers/specs/2026-07-27-reading-tree-atoms-design.md) — approved checkpoint-3 design for replacing reading/history/result custom controls and feedback with generic atoms while preserving tarot-specific composition
--   [Reading Tree Atom Migration Implementation Plan](./docs/superpowers/plans/2026-07-27-reading-tree-atoms.md) — checkpoint plan for the reading-tree source guard, atom migration, Storybook updates, and verification
--   [Generic UI Atoms Design](./docs/superpowers/specs/2026-07-27-generic-ui-atoms-design.md) — approved checkpoint-2 design for replacing form-specific UI primitives with controlled, theme-owned `Button`, `Input`, `FeedbackText`, and `InputField` components
--   [Generic UI Atoms Implementation Plan](./docs/superpowers/plans/2026-07-27-generic-ui-atoms.md) — checkpoint plan for the source guard, generic atom implementation, auth/account migration, Storybook contract, and verification
--   [UI Monochrome Palette Design](./docs/superpowers/specs/2026-07-27-ui-monochrome-palette-design.md) — approved first checkpoint for replacing beige and brown reading UI literals with existing black, white, and grey theme tokens while retaining semantic status colors
--   [UI Monochrome Palette Implementation Plan](./docs/superpowers/plans/2026-07-27-ui-monochrome-palette.md) — checkpoint plan for the targeted palette guard, theme-token migration, Storybook documentation, and verification
--   [Private Retrieval-Evaluation Harness Design](./docs/superpowers/specs/2026-07-20-private-retrieval-evaluation-harness-design.md) — historical approved design for the implemented development-only evaluation endpoint and private harness; use the durable [Bedrock RAG architecture](./docs/bedrock_rag_api_integration.md) for current public behavior
--   [Private Retrieval-Evaluation Harness Implementation Plan](./docs/superpowers/plans/2026-07-20-private-retrieval-evaluation-harness.md) — historical checkpoint plan for the implemented shared trace, development route, and private interactive records; use durable public and private operations documentation for current commands
--   [Explicit Bedrock Retrieval and Converse Design](./docs/superpowers/specs/2026-07-18-explicit-retrieval-converse-design.md) — historical approved design for the implemented explicit retrieval and generation path; use the durable [Bedrock RAG architecture](./docs/bedrock_rag_api_integration.md) for current behavior
--   [Explicit Bedrock Retrieval and Converse Implementation Plan](./docs/superpowers/plans/2026-07-18-explicit-retrieval-converse.md) — historical four-checkpoint implementation and development verification record; use the durable [Bedrock RAG architecture](./docs/bedrock_rag_api_integration.md) for current operations
--   [Deterministic Composer Runtime Design](./docs/superpowers/specs/2026-07-18-deterministic-composer-runtime-design.md) — historical approved design for the implemented composer runtime; use the durable [runtime architecture](./docs/deterministic-composer-runtime.md) for current behavior
--   [Deterministic Composer Runtime Implementation Plan](./docs/superpowers/plans/2026-07-18-deterministic-composer-runtime.md) — historical checkpoint plan and rollout record; use the durable [runtime architecture](./docs/deterministic-composer-runtime.md) for current operations
-
 
 # Copyright
 

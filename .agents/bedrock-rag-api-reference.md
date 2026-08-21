@@ -28,7 +28,9 @@ The Bedrock path spans:
 - `apps/infra/lib/bedrock-rag-stack.ts`
 - `apps/infra/lib/config.ts`
 - `apps/infra/lib/user-data-stack.ts`
-- `apps/tarot/src/api/tarot-api.ts`
+- `packages/hooks/src/constants/tarot-api.ts` (endpoint paths and the
+  `EXPO_PUBLIC_TAROT_API_URL` key name)
+- `apps/tarot/src/config/tarot-api-config.ts` (reads that key and builds clients)
 - `apps/tarot/src/readings/use-reading-history.ts`
 
 Corpus sources, transformation code, relationship rules, generated artifacts, publication,

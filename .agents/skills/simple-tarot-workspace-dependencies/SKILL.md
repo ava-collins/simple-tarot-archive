@@ -1,6 +1,6 @@
 ---
 name: simple-tarot-workspace-dependencies
-description: Use when changing Simple Tarot Yarn 4 workspace dependencies, package.json manifests, yarn.lock, peerDependencies/devDependencies, React Native Web admin setup, RNEUI package alignment, or first-party workspace links.
+description: Use when changing Simple Tarot Yarn 4 workspace dependencies, package.json manifests, yarn.lock, peerDependencies/devDependencies, RNEUI package alignment, or first-party workspace links.
 ---
 
 # Simple Tarot Workspace Dependencies
@@ -45,8 +45,7 @@ If network is blocked, request approval instead of guessing.
 6. Do not make `@simpletarot/hooks` depend on `@simpletarot/ui`.
 7. Put shared non-visual types in `packages/hooks` or a future small shared package, not in UI.
 8. Update exact peer pairs together, especially `@rneui/base` and `@rneui/themed`.
-9. Prefer plain Next.js plus React Native Web for `apps/admin`; avoid `@expo/next-adapter` unless an Expo SDK requirement is explicit.
-10. Do not suppress Yarn peer warnings until the workspace ownership question has been answered.
+9. Do not suppress Yarn peer warnings until the workspace ownership question has been answered.
 
 ## Workspace Expectations
 
@@ -81,8 +80,6 @@ Run the smallest relevant workspace checks:
 yarn workspace @simpletarot/ui build-types
 yarn workspace @simpletarot/hooks build-types
 yarn workspace tarot build-types
-yarn workspace admin build-types
-yarn workspace admin build
 ```
 
 Report remaining warnings separately from the issue that was fixed.

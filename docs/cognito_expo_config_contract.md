@@ -19,19 +19,30 @@ commands must also select `-c environment=dev|prod` explicitly.
 
 ## Public Variables
 
-| CDK output key                  | Expo variable                       | Purpose                                      |
-| ------------------------------- | ----------------------------------- | -------------------------------------------- |
-| `ExpoPublicAwsRegion`           | `EXPO_PUBLIC_AWS_REGION`            | AWS region containing the Cognito user pool. |
-| `ExpoPublicCognitoUserPoolId`   | `EXPO_PUBLIC_COGNITO_USER_POOL_ID`  | Cognito user pool identifier.                |
-| `ExpoPublicCognitoClientId`     | `EXPO_PUBLIC_COGNITO_CLIENT_ID`     | Public Cognito app client identifier.        |
-| `ExpoPublicCognitoDomain`       | `EXPO_PUBLIC_COGNITO_DOMAIN`        | Hosted Cognito domain used for OAuth.        |
-| `ExpoPublicCognitoIssuer`       | `EXPO_PUBLIC_COGNITO_ISSUER`        | JWT issuer URL for this user pool.           |
-| `ExpoPublicCognitoRedirectPath` | `EXPO_PUBLIC_COGNITO_REDIRECT_PATH` | OAuth callback path used by the mobile app.  |
-| `ExpoPublicCognitoLogoutPath`   | `EXPO_PUBLIC_COGNITO_LOGOUT_PATH`   | OAuth logout path used by the mobile app.    |
+| CDK output key             | Stack                     | Expo variable                      | Purpose                                      |
+| -------------------------- | ------------------------- | ---------------------------------- | -------------------------------------------- |
+| `AwsRegion`                | `SimpleTarotCognito-<env>` | `EXPO_PUBLIC_AWS_REGION`           | AWS region containing the Cognito user pool. |
+| `CognitoUserPoolId`        | `SimpleTarotCognito-<env>` | `EXPO_PUBLIC_COGNITO_USER_POOL_ID` | Cognito user pool identifier.                |
+| `CognitoUserPoolClientId`  | `SimpleTarotCognito-<env>` | `EXPO_PUBLIC_COGNITO_CLIENT_ID`    | Public Cognito app client identifier.        |
+| `CognitoDomain`            | `SimpleTarotCognito-<env>` | `EXPO_PUBLIC_COGNITO_DOMAIN`       | Hosted Cognito domain. A leading `https://` is stripped at runtime. |
+| `CognitoIssuer`            | `SimpleTarotCognito-<env>` | `EXPO_PUBLIC_COGNITO_ISSUER`       | JWT issuer URL for this user pool.           |
+| `ApiUrl`                   | `SimpleTarotApi-<env>`     | `EXPO_PUBLIC_TAROT_API_URL`        | Reading API base URL.                        |
 
-CloudFormation output logical IDs must be alphanumeric, so the CDK output keys
-use `ExpoPublic...` names. Each output description is the exact
-`EXPO_PUBLIC_...` variable name it feeds.
+Two Expo variables have **no direct output**. `EXPO_PUBLIC_COGNITO_REDIRECT_PATH`
+and `EXPO_PUBLIC_COGNITO_LOGOUT_PATH` are *path components*, while the stack
+echoes back the full URLs it was configured with:
+
+| CDK output key              | Configured from                     | Related Expo variable               |
+| --------------------------- | ----------------------------------- | ----------------------------------- |
+| `CognitoMobileCallbackUrl`  | `SIMPLE_TAROT_MOBILE_CALLBACK_URL`  | `EXPO_PUBLIC_COGNITO_REDIRECT_PATH` |
+| `CognitoMobileLogoutUrl`    | `SIMPLE_TAROT_MOBILE_LOGOUT_URL`    | `EXPO_PUBLIC_COGNITO_LOGOUT_PATH`   |
+
+The mobile app builds its redirect URI at runtime as `tarot://<path>` through
+`expo-auth-session`. The path must therefore correspond to the URL registered on
+the app client, or Cognito rejects the redirect: an infra value of
+`tarot://auth/callback` means an Expo value of `auth/callback`. The stack also
+outputs `CognitoWebCallbackUrl` and `CognitoWebLogoutUrl` for a future web
+client; nothing in `apps/tarot` consumes them today.
 
 ## Local Expo Delivery
 

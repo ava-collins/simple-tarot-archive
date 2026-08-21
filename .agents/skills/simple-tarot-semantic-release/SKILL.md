@@ -20,15 +20,18 @@ Root workspace:
   use unavailable template variables in `tagFormat`.
 - `tagFormat` templates receive `version`; do not use `${npm_package_name}`.
 
-Leaf workspaces:
+Releasing workspaces — only the three published packages:
 
-- `apps/api`
-- `apps/tarot`
 - `packages/cards`
 - `packages/hooks`
 - `packages/ui`
 
-Each leaf workspace has its own `.releaserc.json` and a `semantic-release`
+`apps/api`, `apps/tarot`, and `apps/infra` are **not** released. They have no
+`.releaserc.json` and no `semantic-release` script, because they are deployed
+rather than published. A commit scoped to one of them still drives notes through
+the root configuration, but mints no package version.
+
+Each releasing workspace has its own `.releaserc.json` and a `semantic-release`
 script that calls the root-installed binary:
 
 ```sh

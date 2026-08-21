@@ -51,10 +51,17 @@ yarn workspace <name> test    # single workspace, e.g. yarn workspace @simpletar
 Each app has an `.env.example` — copy and fill before running locally:
 
 - `apps/api/.env` — auth mode, Bedrock credentials, DynamoDB table name, S3 log bucket
-- `apps/infra/.env` — CDK deployment config (env name, region, Cognito/Bedrock values)
+- `apps/infra/.env.dev` / `apps/infra/.env.prod` — CDK deployment config (env name, region, Cognito/Bedrock values); read as files, not from the process environment
 - `apps/tarot/.env.local` — Expo public vars: API URL, Cognito endpoints
 
 None of these files are committed to git.
+
+## Context gathering
+
+`README.md` indexes every durable doc; `docs/` is reference material describing
+the system as built. Skip `assets/`, `.superpowers/`, `tools/`,
+`packages/cards/src/cards/`, `dist/`, and generated `CHANGELOG.md` files when
+building context — see `AGENTS.md` for why.
 
 ## Architecture
 

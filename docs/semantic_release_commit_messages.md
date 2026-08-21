@@ -66,6 +66,7 @@ Prefer scopes that match the part of the monorepo you changed:
 | `tarot` | `apps/tarot` |
 | `infra` | `apps/infra` |
 | `hooks` | `packages/hooks` |
+| `cards` | `packages/cards` |
 | `ui` | `packages/ui` |
 | `release` | semantic-release configuration or workflow changes |
 | `workspace` | Yarn workspace configuration |

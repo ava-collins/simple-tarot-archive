@@ -173,7 +173,7 @@ SimpleTarotApi-<environment>
 
 The stack creates:
 
--   a Node.js 22 Lambda for `apps/api`
+-   a Node.js 22 Lambda for `apps/api` with a 29-second timeout
 -   an API Gateway HTTP API protected by the Cognito JWT authorizer
 -   `ANY /{proxy+}` and `ANY /` routes to the Lambda integration
 -   Lambda environment variables for Bedrock runtime mode, the `us-east-2`
@@ -188,6 +188,14 @@ The stack creates:
     `GetInferenceProfile` on the application inference profile, and `InvokeModel` on the profile
     and underlying foundation model
 -   `ApiUrl`, `ApiFunctionName`, and `ApiFunctionArn` outputs
+
+The Lambda timeout is 29 seconds, chosen against a ceiling rather than a target: API Gateway
+HTTP API has a hard, non-configurable 30-second integration timeout. A higher Lambda timeout would
+only convert a clean Lambda-side error into a generic API Gateway 504. Leaving it unset is worse
+still — Lambda's 3-second default sits inside the normal 2.6-3.4 second generation latency, so the
+function is killed mid-response intermittently rather than predictably. See
+[Bedrock Platform Decisions](../../docs/bedrock_platform_decisions.md) for the deployment history
+behind this and the other Bedrock platform constraints.
 
 `ApiUrl` is the mobile app's `EXPO_PUBLIC_TAROT_API_URL`. The current API uses
 API Gateway HTTP API, so this output does not include a REST API stage path such
@@ -217,7 +225,9 @@ Development sets `COMPOSER_RUNTIME_MODE=enabled` and consumes
 It also sets `API_AUTH_MODE=cognito`, the same-stage Cognito issuer/client ID, and
 `EVALUATION_RUNTIME_MODE=enabled`; this mounts `POST /reading-evaluations` behind the existing JWT
 boundary without adding a resource or IAM permission. Production sets composer mode disabled,
-omits evaluation configuration, and has no composer S3 grant. See
+omits evaluation configuration, and has no composer S3 grant. Because `API_AUTH_MODE` is
+development-only, the production Lambda runs with the API's own Express-level authentication
+disabled and depends entirely on the API Gateway JWT authorizer described above. See
 [Deterministic Composer Runtime](../../docs/deterministic-composer-runtime.md) for loading,
 compatibility, verification, and rollback.
 
@@ -229,16 +239,13 @@ are loaded from the file matching the explicit CDK environment:
 -   `apps/infra/.env.dev`
 -   `apps/infra/.env.prod`
 
-For an existing checkout, preserve the current dev values with a one-time
-non-destructive copy:
+Both real environment files are ignored by git. Do not print or commit them.
 
-```sh
-cp apps/infra/.env apps/infra/.env.dev
-```
-
-Add or update `SIMPLE_TAROT_ENV=dev` in `.env.dev`, verify the copied values,
-and only then remove the obsolete `.env` manually. Do not print or commit the
-real file. Both real environment files are ignored by git.
+Note that `lib/config.ts` reads these as **files**, parsing
+`apps/infra/.env.<environment>` directly rather than reading the process
+environment. Exporting a `SIMPLE_TAROT_*` variable in your shell has no effect
+on a CDK command; the value must be in the file. The only process-environment
+value the CDK app reads is `CDK_DEFAULT_ACCOUNT`.
 
 For a new environment file, copy the matching template:
 
@@ -263,6 +270,7 @@ The example file lists required variable names only:
 -   `SIMPLE_TAROT_BEDROCK_EMBEDDING_MODEL_ID`
 -   `SIMPLE_TAROT_BEDROCK_EMBEDDING_DIMENSIONS`
 -   `SIMPLE_TAROT_BEDROCK_GENERATION_MODEL_ID`
+
 
 Do not commit real environment values.
 
@@ -327,7 +335,7 @@ Use `apps/tarot/.env.local.example` as the local template. The real
 
 The Expo RSC pilot still consumes the existing `ApiUrl` through Server
 Functions rather than replacing the API Gateway/Lambda deployment. See
-[RSC Readings and Avatars Pilot](../../docs/rsc-readings-and-avatars-pilot.md)
+[Server Functions Architecture](../../docs/server-functions-architecture.md)
 for the current boundary and release limitations.
 
 ## Commands

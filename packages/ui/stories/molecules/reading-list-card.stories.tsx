@@ -33,7 +33,7 @@ export const Default: Story = {
 export const WithoutQuestion: Story = {
     args: {
         createdAtLabel: 'Jul 3, 2026, 8:15 PM',
-        question: 'Reading without a question',
+        question: 'Single card reading',
         spread: 'single_card',
         summary: 'The card points toward a steady next step.'
     }

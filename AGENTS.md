@@ -1,5 +1,22 @@
 # Simple Tarot Agent Instructions
 
+## Repository Orientation
+
+Read `README.md` first; it indexes every durable document. `docs/` describes the
+system as built — architecture, contracts, operations, and the decisions behind
+them. There is no plans directory and no planning section: design rationale that
+outlives the work belongs in a subsystem doc, not a dated plan file.
+
+Ignore these when gathering context — they contain no architectural information
+and will waste your attention:
+
+- `assets/` — source images and card artwork only.
+- `.superpowers/` — local agent scratch state, git-ignored.
+- `tools/` — git-ignored private security material; ask before assuming it exists.
+- `packages/cards/src/cards/` — 84 generated SVG components. Read
+  `packages/cards/README.md` for the deck-index contract instead.
+- `**/dist/`, `**/CHANGELOG.md` — build output and generated release notes.
+
 ## Implementation Plan Requirements
 
 Apply these rules whenever creating or executing a Simple Tarot implementation plan.
@@ -8,6 +25,7 @@ Apply these rules whenever creating or executing a Simple Tarot implementation p
 
 - Put reusable data fetching, resources, hooks, API clients, contracts, and non-visual orchestration in `packages/hooks`.
 - Keep `packages/ui` presentational. It must not initiate network requests, import app server actions, read environment variables, or own app-specific data fetching.
+- One bounded exception exists today: the `AvatarRollback` fallback inside `AccountScreen` fetches when no `avatarSlot` is injected, so Storybook can render the screen without a server. It is documented in `docs/server-functions-architecture.md`. Do not extend it or treat it as precedent.
 - Keep apps such as `apps/tarot` as thin platform composition layers. Do not place reusable logic only in the mobile app when a future web app would need to reproduce it.
 
 ### UI Composition
