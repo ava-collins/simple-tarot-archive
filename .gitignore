@@ -160,7 +160,10 @@ assets/corpus/
 
 # Superpowers local workflow scratch files
 .superpowers/
-docs/superpowers/**/*
+
+# Private security test harness. Deliberately untracked: it drives real Cognito
+# accounts against a live API and must not be published or linked from public docs.
+docs/superpowers/security/
 
 # Generated tarot card components
 # packages/cards/src/cards/
