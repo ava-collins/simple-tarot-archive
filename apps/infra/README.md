@@ -173,7 +173,7 @@ SimpleTarotApi-<environment>
 
 The stack creates:
 
--   a Node.js 22 Lambda for `apps/api`
+-   a Node.js 22 Lambda for `apps/api` with a 29-second timeout
 -   an API Gateway HTTP API protected by the Cognito JWT authorizer
 -   `ANY /{proxy+}` and `ANY /` routes to the Lambda integration
 -   Lambda environment variables for Bedrock runtime mode, the `us-east-2`
@@ -188,6 +188,14 @@ The stack creates:
     `GetInferenceProfile` on the application inference profile, and `InvokeModel` on the profile
     and underlying foundation model
 -   `ApiUrl`, `ApiFunctionName`, and `ApiFunctionArn` outputs
+
+The Lambda timeout is 29 seconds, chosen against a ceiling rather than a target: API Gateway
+HTTP API has a hard, non-configurable 30-second integration timeout. A higher Lambda timeout would
+only convert a clean Lambda-side error into a generic API Gateway 504. Leaving it unset is worse
+still — Lambda's 3-second default sits inside the normal 2.6-3.4 second generation latency, so the
+function is killed mid-response intermittently rather than predictably. See
+[Bedrock Platform Decisions](../../docs/bedrock_platform_decisions.md) for the deployment history
+behind this and the other Bedrock platform constraints.
 
 `ApiUrl` is the mobile app's `EXPO_PUBLIC_TAROT_API_URL`. The current API uses
 API Gateway HTTP API, so this output does not include a REST API stage path such
@@ -217,7 +225,9 @@ Development sets `COMPOSER_RUNTIME_MODE=enabled` and consumes
 It also sets `API_AUTH_MODE=cognito`, the same-stage Cognito issuer/client ID, and
 `EVALUATION_RUNTIME_MODE=enabled`; this mounts `POST /reading-evaluations` behind the existing JWT
 boundary without adding a resource or IAM permission. Production sets composer mode disabled,
-omits evaluation configuration, and has no composer S3 grant. See
+omits evaluation configuration, and has no composer S3 grant. Because `API_AUTH_MODE` is
+development-only, the production Lambda runs with the API's own Express-level authentication
+disabled and depends entirely on the API Gateway JWT authorizer described above. See
 [Deterministic Composer Runtime](../../docs/deterministic-composer-runtime.md) for loading,
 compatibility, verification, and rollback.
 
