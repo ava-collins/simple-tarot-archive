@@ -18,6 +18,8 @@ its own terms.
   auth stack and its Expo-facing public output contract.
 - `packages/hooks` contains shared React hooks, state, data access helpers, and
   shared application types.
+- `packages/cards` contains the generated tarot card SVG components and the deck
+  index contract.
 - `packages/ui` contains shared React Native UI components and Storybook.
 
 ## Core Rules

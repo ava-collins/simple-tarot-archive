@@ -134,7 +134,8 @@ When changing reading persistence behavior:
 
 When changing mobile reading history behavior:
 
-- Edit `apps/tarot/src/api/tarot-api.ts`,
+- Edit `packages/hooks/src/constants/tarot-api.ts` or
+  `apps/tarot/src/config/tarot-api-config.ts`,
   `apps/tarot/src/readings/use-reading-history.ts`, or
   `apps/tarot/src/app/readings/*`.
 - Update nearby tarot tests.

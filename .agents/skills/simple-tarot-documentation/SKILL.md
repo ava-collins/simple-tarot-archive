@@ -14,14 +14,22 @@ the app or package README where a future reader naturally enters the repo.
 
 -   `README.md` is the canonical human docs index. Add new durable docs there
     under the closest section: Apps, Shared Packages, Architecture, Operations,
-    Developer Workflow, or Planning.
+    or Developer Workflow.
 -   Cross-cutting architecture docs belong under `README.md#architecture`, then
     should be linked from the affected app README sections.
 -   App-specific implementation notes belong in that app's README. Link outward
     to the deeper `docs/` file instead of duplicating long explanations.
 -   Operations runbooks belong under `README.md#operations`.
--   Historical implementation plans stay under `README.md#planning`; do not use
-    plan files as the main handoff for completed architecture.
+-   **`docs/` describes the system as it is now.** There is no planning section
+    and no plans directory. Design rationale that stays useful after the work
+    ships belongs in a subsystem doc — see
+    `docs/bedrock_platform_decisions.md` for the pattern: decisions, the
+    constraints behind them, and a superseded-decisions table. Do not add a
+    dated plan or checkpoint file to `docs/`; use the branch, the PR, or a
+    scratch location outside the repository.
+-   Documents describing unremediated security weaknesses stay out of this
+    public repository. `docs/security_baseline.md` is the public summary; detail
+    lives privately.
 -   Keep `CLAUDE.md`, app `AGENTS.md`, and local skills aligned when docs encode
     agent-facing conventions such as Expo SDK versions or documentation linking
     rules.

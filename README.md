@@ -1,4 +1,4 @@
-# Simple Tarot Project Spec
+# Simple Tarot
 
 ## Overview
 
@@ -53,8 +53,8 @@ an S3 Vectors vector bucket and index, Bedrock Knowledge Base, S3 data
 source, IAM role, and CloudFormation outputs that hand off deployment values
 to the API and corpus operations.
 
-`docs` are a collection of documents that facilitate the planning and execution
-of the project as a whole.
+`docs` describes the system as it is built: architecture, contracts, operations,
+and the decisions behind them. It is reference material, not planning material.
 
 `packages/hooks` owns reusable API contracts, API clients, request builders,
 resource helpers, constants, and hooks. Its root export is server-safe; React
@@ -69,11 +69,11 @@ atoms, molecules, organisms, and mobile screen components consumed by the app.
 
 ## Github Actions
 
-[Build and Deploy](https://github.com/avacollins/simple-tarot/actions/workflows/sb.yml)
+[Build and Deploy](https://github.com/ava-collins/simple-tarot/actions/workflows/sb.yml)
 builds static storybook and deploys to
-[github pages](https://avacollins.github.io/simple-tarot).
+[github pages](https://ava-collins.github.io/simple-tarot).
 
-[Release](https://github.com/avacollins/simple-tarot/actions/workflows/semantic-release.yml)
+[Release](https://github.com/ava-collins/simple-tarot/actions/workflows/semantic-release.yml)
 Runs [semantic-release](https://github.com/semantic-release/semantic-release)
 and
 [conventional commits](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-conventionalcommits)
@@ -118,25 +118,6 @@ messages.
 
 -   [Monorepository Orientation](./docs/yarn_workspace_dependency_goals.md) — workspace dependency rules, `workspace:*` protocol, peer/dev/runtime split
 -   [Commit Messages & Releases](./docs/semantic_release_commit_messages.md) — conventional commit format, type → semver mapping, valid scopes
-
-### Planning
-
--   [UI Storybook Final Verification Design](./docs/superpowers/specs/2026-07-27-ui-storybook-final-verification-design.md) — approved checkpoint-5 design for complete remediated-component stories, focused interaction tests, source guards, and representative browser smoke verification
--   [UI Storybook Final Verification Implementation Plan](./docs/superpowers/plans/2026-07-27-ui-storybook-final-verification.md) — checkpoint plan for remaining theme cleanup, explicit story coverage, focused interaction tests, browser smoke verification, and repository validation
--   [Screen State Composition Design](./docs/superpowers/specs/2026-07-27-screen-state-composition-design.md) — approved checkpoint-4 design for a discriminated `ScreenState` molecule, remaining screen-level atom migrations, and consistent full-screen states
--   [Screen State Composition Implementation Plan](./docs/superpowers/plans/2026-07-27-screen-state-composition.md) — checkpoint plan for the ScreenState guard, molecule, eight-screen migration, Storybook coverage, and verification
--   [Reading Tree Atom Migration Design](./docs/superpowers/specs/2026-07-27-reading-tree-atoms-design.md) — approved checkpoint-3 design for replacing reading/history/result custom controls and feedback with generic atoms while preserving tarot-specific composition
--   [Reading Tree Atom Migration Implementation Plan](./docs/superpowers/plans/2026-07-27-reading-tree-atoms.md) — checkpoint plan for the reading-tree source guard, atom migration, Storybook updates, and verification
--   [Generic UI Atoms Design](./docs/superpowers/specs/2026-07-27-generic-ui-atoms-design.md) — approved checkpoint-2 design for replacing form-specific UI primitives with controlled, theme-owned `Button`, `Input`, `FeedbackText`, and `InputField` components
--   [Generic UI Atoms Implementation Plan](./docs/superpowers/plans/2026-07-27-generic-ui-atoms.md) — checkpoint plan for the source guard, generic atom implementation, auth/account migration, Storybook contract, and verification
--   [UI Monochrome Palette Design](./docs/superpowers/specs/2026-07-27-ui-monochrome-palette-design.md) — approved first checkpoint for replacing beige and brown reading UI literals with existing black, white, and grey theme tokens while retaining semantic status colors
--   [UI Monochrome Palette Implementation Plan](./docs/superpowers/plans/2026-07-27-ui-monochrome-palette.md) — checkpoint plan for the targeted palette guard, theme-token migration, Storybook documentation, and verification
--   [Private Retrieval-Evaluation Harness Design](./docs/superpowers/specs/2026-07-20-private-retrieval-evaluation-harness-design.md) — historical approved design for the implemented development-only evaluation endpoint and private harness; use the durable [Bedrock RAG architecture](./docs/bedrock_rag_api_integration.md) for current public behavior
--   [Private Retrieval-Evaluation Harness Implementation Plan](./docs/superpowers/plans/2026-07-20-private-retrieval-evaluation-harness.md) — historical checkpoint plan for the implemented shared trace, development route, and private interactive records; use durable public and private operations documentation for current commands
--   [Explicit Bedrock Retrieval and Converse Design](./docs/superpowers/specs/2026-07-18-explicit-retrieval-converse-design.md) — historical approved design for the implemented explicit retrieval and generation path; use the durable [Bedrock RAG architecture](./docs/bedrock_rag_api_integration.md) for current behavior
--   [Explicit Bedrock Retrieval and Converse Implementation Plan](./docs/superpowers/plans/2026-07-18-explicit-retrieval-converse.md) — historical four-checkpoint implementation and development verification record; use the durable [Bedrock RAG architecture](./docs/bedrock_rag_api_integration.md) for current operations
--   [Deterministic Composer Runtime Design](./docs/superpowers/specs/2026-07-18-deterministic-composer-runtime-design.md) — historical approved design for the implemented composer runtime; use the durable [runtime architecture](./docs/deterministic-composer-runtime.md) for current behavior
--   [Deterministic Composer Runtime Implementation Plan](./docs/superpowers/plans/2026-07-18-deterministic-composer-runtime.md) — historical checkpoint plan and rollout record; use the durable [runtime architecture](./docs/deterministic-composer-runtime.md) for current operations
 
 # Copyright
 

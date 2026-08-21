@@ -111,7 +111,7 @@ Live component reference:
 [Storybook UI Component Library](https://ava-collins.github.io/simple-tarot/)
 
 Built and deployed to GitHub Pages by the
-[Build and Deploy](https://github.com/avacollins/simple-tarot/actions/workflows/sb.yml)
+[Build and Deploy](https://github.com/ava-collins/simple-tarot/actions/workflows/sb.yml)
 workflow.
 
 ## Validation
