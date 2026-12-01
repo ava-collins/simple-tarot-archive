@@ -6,8 +6,8 @@ shared screens, hooks, contracts, and API clients from the workspace packages.
 
 ## Expo Version
 
-This app targets Expo SDK 57. Before changing Expo-specific APIs or config,
-read the SDK 57 docs linked from [AGENTS.md](./AGENTS.md).
+This app targets Expo SDK 58. Before changing Expo-specific APIs or config,
+read the SDK 58 docs linked from [AGENTS.md](./AGENTS.md).
 
 ## Cognito Public Config
 

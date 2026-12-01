@@ -4,7 +4,7 @@ import {
     TextInput,
     View
 } from 'react-native';
-import type { KeyboardType, TextInputProps } from 'react-native';
+import type { KeyboardTypeOptions, TextInputProps } from 'react-native';
 
 import React from 'react';
 import theme from '../utils/theme';
@@ -12,7 +12,7 @@ import theme from '../utils/theme';
 export interface InputProps {
     disabled?: boolean;
     hasError?: boolean;
-    keyboardType?: KeyboardType;
+    keyboardType?: KeyboardTypeOptions;
     label?: string;
     multiline?: boolean;
     onChangeText?: (text: string) => void;

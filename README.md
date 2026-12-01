@@ -86,7 +86,7 @@ messages.
 
 |                                          |                                                                           |
 | ---------------------------------------- | ------------------------------------------------------------------------- |
-| [Tarot App](./apps/tarot/README.md)      | Expo SDK 57 app — routes, auth/session, navigation, Server Functions      |
+| [Tarot App](./apps/tarot/README.md)      | Expo SDK 58 app — routes, auth/session, navigation, Server Functions      |
 | [REST API](./apps/api/README.md)         | Reading generation — endpoints, auth modes, Bedrock config, avatar images |
 | [Infrastructure](./apps/infra/README.md) | CDK stacks — explicit dev/prod selection and distinct resources           |
 

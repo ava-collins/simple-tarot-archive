@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 
 import Button from '../atoms/button';
 import InputField from '../molecules/input-field';
-import { KeyboardType, StyleSheet, View } from 'react-native';
+import { KeyboardTypeOptions, StyleSheet, View } from 'react-native';
 import type { FormError } from '@simpletarot/hooks/server';
 
 export interface ForgotPasswordFormProps {
@@ -38,7 +38,7 @@ const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({
         value: email,
         textContentType: 'emailAddress' as const,
         hasError: !!emailError,
-        keyboardType: 'email-address' as KeyboardType,
+        keyboardType: 'email-address' as KeyboardTypeOptions,
         onChangeText: onEmailChange
     };
 

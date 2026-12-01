@@ -26,6 +26,6 @@ Every component change in `packages/ui/stories` must create or update a matching
 
 ## Checks
 
-- No changed UI component should lack a corresponding changed or newly verified story.
+- Every changed UI component has a matching changed or newly verified story.
 - Story args should demonstrate every user-visible state introduced by the component change.
-- Do not add stories for non-visual helpers unless they render a component.
+- Stories cover code that renders a component; non-visual helpers need none.

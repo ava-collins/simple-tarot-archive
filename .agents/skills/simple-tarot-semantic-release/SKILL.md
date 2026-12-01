@@ -16,9 +16,9 @@ as one release system.
 Root workspace:
 
 - `package.json` owns the release dependencies and the root helper scripts.
-- `.releaserc.json` is valid for root-level semantic-release checks and must not
-  use unavailable template variables in `tagFormat`.
-- `tagFormat` templates receive `version`; do not use `${npm_package_name}`.
+- `.releaserc.json` is valid for root-level semantic-release checks. Its
+  `tagFormat` uses only `${version}`, the one variable semantic-release provides
+  when it verifies the template.
 
 Releasing workspaces — only the three published packages:
 
@@ -55,9 +55,9 @@ The intended workspace command shape is:
 yarn workspaces foreach -A --exclude simpletarot run semantic-release -e semantic-release-monorepo --dry-run
 ```
 
-Do not replace this with `exec semantic-release` unless every leaf workspace has
-semantic-release available in its own binary context. In this repo, the release
-binary is installed at the root.
+Keep `run semantic-release`: each leaf script calls the root-installed binary.
+`exec semantic-release` would resolve the binary inside each leaf workspace,
+where it is not installed.
 
 ## Monorepo Behavior
 
@@ -67,9 +67,9 @@ or `extends`; it is not a plugin.
 It filters commits by files touched under each package path. Commit scopes help
 humans, but package release selection is path-based.
 
-It also provides package-scoped tag formatting for leaf package runs. Avoid
-adding package-name template variables to leaf `tagFormat` unless you have
-verified semantic-release receives those variables during verification.
+It also provides package-scoped tag formatting for leaf package runs, so leaf
+`tagFormat` can stay unset. Add a package-name variable to it only after
+confirming semantic-release provides that variable during verification.
 
 ## Commit Messages
 

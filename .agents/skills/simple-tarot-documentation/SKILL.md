@@ -24,8 +24,8 @@ the app or package README where a future reader naturally enters the repo.
     and no plans directory. Design rationale that stays useful after the work
     ships belongs in a subsystem doc — see
     `docs/bedrock_platform_decisions.md` for the pattern: decisions, the
-    constraints behind them, and a superseded-decisions table. Do not add a
-    dated plan or checkpoint file to `docs/`. Specs, plans, decision records,
+    constraints behind them, and a superseded-decisions table. Specs, plans,
+    checkpoints, decision records,
     and research/review/test notes are agent working docs: write them to the
     maintainer's Obsidian vault per the user-level agent-docs rule
     (`~/.claude/bin/agent-docs-path.sh` prints the folder), never under this

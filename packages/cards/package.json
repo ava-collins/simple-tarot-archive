@@ -22,21 +22,21 @@
         "semantic-release": "node ../../node_modules/semantic-release/bin/semantic-release.js"
     },
     "peerDependencies": {
-        "react": "19.2.4",
-        "react-native": "0.86.0",
-        "react-native-svg": "15.15.4"
+        "react": "19.3.0",
+        "react-native": "0.88.1",
+        "react-native-svg": "15.16.0"
     },
     "devDependencies": {
         "@svgr/core": "^8.1.0",
         "@svgr/plugin-jsx": "^8.1.0",
         "@svgr/plugin-prettier": "^8.1.0",
-        "@types/react": "~19.2.4",
+        "@types/react": "~19.3.3",
         "@vitest/coverage-v8": "^3.2.4",
         "dotenv": "^17.4.2",
         "jsdom": "^26.1.0",
-        "react": "19.2.4",
-        "react-native": "0.86.0",
-        "react-native-svg": "15.15.4",
+        "react": "19.3.0",
+        "react-native": "0.88.1",
+        "react-native-svg": "15.16.0",
         "typescript": "^6.0.3",
         "vitest": "^3.2.4"
     }

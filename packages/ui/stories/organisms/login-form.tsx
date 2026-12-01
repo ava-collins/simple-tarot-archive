@@ -4,7 +4,7 @@ import Button from '../atoms/button';
 import FeedbackText from '../atoms/feedback-text';
 import InputField from '../molecules/input-field';
 import {
-    KeyboardType,
+    KeyboardTypeOptions,
     Pressable,
     StyleSheet,
     Text,
@@ -62,7 +62,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
         value: email,
         textContentType: 'emailAddress' as const,
         hasError: !!emailError,
-        keyboardType: 'email-address' as KeyboardType,
+        keyboardType: 'email-address' as KeyboardTypeOptions,
         onChangeText: onEmailChange
     };
 
@@ -72,7 +72,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
         value: password,
         textContentType: 'password' as const,
         hasError: !!passwordError,
-        keyboardType: 'default' as KeyboardType,
+        keyboardType: 'default' as KeyboardTypeOptions,
         onChangeText: onPasswordChange
     };
 

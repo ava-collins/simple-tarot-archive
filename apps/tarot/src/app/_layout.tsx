@@ -22,7 +22,7 @@ export default function TabLayout() {
         <MobileView>
         <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
             <AuthProvider>
-                    <Stack initialRouteName="account" screenOptions={{ headerShown: false }}>
+                    <Stack screenOptions={{ headerShown: false }}>
                         <Stack.Screen name="account" />
                         <Stack.Screen name="auth/sign-in" />
                         <Stack.Screen name="auth/sign-up" />
