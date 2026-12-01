@@ -85,8 +85,9 @@ Yarn 4 workspace monorepo. Three shared packages consumed by the mobile app:
 apps/tarot (Expo SDK 57, expo-router)
   └── REST → apps/api (Express 5)
                ├── local mode  → placeholder reading response
-               └── bedrock mode → Bedrock Agent Runtime RetrieveAndGenerate
-                                   ↑ Bedrock Knowledge Base (S3 Vectors)
+               └── bedrock mode → deterministic composer context
+                                   + Knowledge Base Retrieve (S3 Vectors)
+                                   → one Bedrock Converse call
                └── DynamoDB   → reading history persistence (authenticated)
                └── GET /avatars → SerpAPI Google Images
 ```
@@ -95,7 +96,7 @@ apps/tarot (Expo SDK 57, expo-router)
 
 - **Two runtime modes** controlled by `BEDROCK_RUNTIME_MODE` env var:
   - `local` (default): returns deterministic placeholder readings — no AWS calls
-  - `bedrock`: calls Bedrock Agent Runtime `RetrieveAndGenerate` against the Knowledge Base
+  - `bedrock`: composes deterministic context from the active corpus bundle, runs one Knowledge Base `Retrieve`, then one Bedrock `Converse` call (explicit RAG). Full request path, file map, and invariants: `.agents/bedrock-rag-api-reference.md`
 - **Auth**: Cognito JWT tokens validated with `jose`. Mode controlled by `API_AUTH_MODE` (`disabled` | `cognito`). Unauthenticated reads are still permitted; persistence requires auth.
 - **Persistence**: Authenticated readings are saved to DynamoDB. Table uses composite `pk`/`sk` keys for user profile, successful readings, and failed attempts.
 - **Lambda compatibility**: `src/lambda.ts` wraps the Express app with `@codegenie/serverless-express` for the CDK API stack deployment.
