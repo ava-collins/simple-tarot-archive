@@ -1,5 +1,51 @@
 # Simple Tarot Agent Instructions
 
+## Workspace
+
+Yarn 4 workspace monorepo. Each workspace has a README; `apps/api`, `apps/infra`,
+`apps/tarot`, `packages/hooks`, and `packages/ui` also carry an `AGENTS.md` with rules
+for work inside them.
+
+| Workspace | Role |
+|---|---|
+| `apps/tarot` | Expo SDK 57 mobile app (expo-router); thin platform composition layer |
+| `apps/api` | Express 5 REST API: readings, reading history, avatars; also deployed as a Lambda |
+| `apps/infra` | AWS CDK v2: Cognito, Bedrock RAG, user-data, and API stacks per environment |
+| `packages/hooks` | Reusable data fetching, resources, API clients, auth form hooks |
+| `packages/ui` | Presentational React Native components, developed in Storybook |
+| `packages/cards` | Generated tarot card SVG components |
+
+```text
+apps/tarot ── REST ──> apps/api ──> Bedrock (composer context + KB Retrieve + Converse)
+                                ──> DynamoDB reading history (authenticated users)
+                                ──> SerpAPI image search (GET /avatars)
+```
+
+### Commands
+
+Scripts live in each `package.json`. The ones with non-obvious behavior:
+
+- `yarn build` is the typecheck gate: lint, then `build-types` in every workspace.
+- `yarn test` runs every workspace suite; `packages/ui` has none, so verify UI work
+  in Storybook (`yarn storybook`).
+- `yarn workspace <name> test` runs one suite. Workspace names: `tarot`, `api`,
+  `infra`, `@simpletarot/hooks`, `@simpletarot/ui`, `@simpletarot/cards`.
+
+### Environment files
+
+Each app ships an `.env.example`; copy it before running locally. Real env files
+stay out of git.
+
+- `apps/api/.env` — auth mode, Bedrock settings, DynamoDB table, S3 log bucket.
+- `apps/infra/.env.dev`, `apps/infra/.env.prod` — CDK config; see `apps/infra/AGENTS.md`.
+- `apps/tarot/.env.local` — `EXPO_PUBLIC_*` values only: API URL, Cognito endpoints.
+
+### Commits
+
+Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`), enforced by commitlint.
+semantic-release derives each workspace's version from them; the
+`simple-tarot-semantic-release` skill covers the details.
+
 ## Repository Orientation
 
 Read `README.md` first; it indexes every durable document. `docs/` describes the
