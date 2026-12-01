@@ -12,10 +12,6 @@ import { useColorScheme } from 'react-native';
 
 import { AuthProvider } from '@/auth/auth-context';
 
-export const unstable_settings = {
-    anchor: 'account'
-};
-
 export default function TabLayout() {
     const colorScheme = useColorScheme();
     const pathname = usePathname();

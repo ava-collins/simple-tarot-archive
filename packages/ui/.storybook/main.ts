@@ -80,6 +80,11 @@ const config: StorybookConfig = {
             resolve: {
                 alias: {
                     'react-native$': 'react-native-web',
+                    // react-native-svg's web build imports this registry, which
+                    // react-native 0.88 no longer installs. Mirror Expo's Metro
+                    // web redirect (withMetroMultiPlatform, SDK 58).
+                    '@react-native/assets-registry/registry':
+                        'react-native-web/asset-registry',
                     'react-native-reanimated':
                         join(
                             dirname(fileURLToPath(import.meta.url)),
