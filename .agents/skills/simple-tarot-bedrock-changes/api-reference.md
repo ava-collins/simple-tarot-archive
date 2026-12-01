@@ -145,16 +145,16 @@ DynamoDB key shapes:
 - failed attempt: `pk = USER#<cognitoSub>`,
   `sk = READING_ATTEMPT#<createdAt>#<requestId>`
 
-Do not persist API metadata such as source IP, route, method, duration, or
-user agent in DynamoDB. Those belong in the S3 API log source. Do not log
+API metadata such as source IP, route, method, duration, and user agent belongs
+in the S3 API log source; DynamoDB holds reading data only. Logs never carry
 authorization headers, tokens, cookies, or full raw request bodies.
 
 ## Development Evaluation Path
 
 When evaluation mode is enabled, `POST /reading-evaluations` accepts the normal reading request
 behind the same Cognito authentication boundary. `createApiServer` injects the same
-`ReadingExecutor` instance used by `POST /readings`; do not introduce a second retrieval or
-Converse call.
+`ReadingExecutor` instance used by `POST /readings`, so evaluation reuses that reading's single
+retrieval and Converse call.
 
 The schema-versioned response contains the normal reading, only its resolved composer context,
 bounded ranked candidates and exact admitted evidence, exact system/user prompts, retrieval
@@ -270,7 +270,7 @@ describing the pre-migration architecture.
 **`ApiStack` consumes `BedrockRagStack`/`UserDataStack`/`CognitoStack`
 resources with `ReferenceStrength.STRONG`** (`cdk.CrossStackReferences.of(this).consume(cdk.ReferenceStrength.STRONG)`,
 first line of the constructor) — this uses real CloudFormation Export/Import,
-not the CDK default `Fn::GetStackOutput`. Do not remove this: with the
+not the CDK default `Fn::GetStackOutput`. Keep it: with the
 default (weak) reference strength, a plain `cdk deploy` of `ApiStack` —
 even with `--force` — reports "no changes" and silently leaves the Lambda
 environment and IAM policy pointing at a stale/deleted value when a producer
@@ -281,8 +281,8 @@ deploys `ApiStack` together with its dependency stacks in one `cdk deploy`
 invocation.
 
 `ApiUrl` is the mobile `EXPO_PUBLIC_TAROT_API_URL`. The current API is an
-API Gateway HTTP API, so do not append a REST API stage path such as `/dev`
-unless CloudFormation outputs one.
+API Gateway HTTP API with no stage path, so use the output exactly as
+CloudFormation emits it.
 
 Defaults in `apps/infra/lib/config.ts`:
 
@@ -299,7 +299,7 @@ Defaults in `apps/infra/lib/config.ts`:
 
 The suffixes on the KB, data source, and index names reflect required replacement cycles, not an
 application compatibility contract. Nothing in the app references these names, only their
-IDs/ARNs, so do not change them without expecting another replacement cycle.
+IDs/ARNs, so changing one triggers another replacement cycle.
 
 ## Mobile Handoff
 

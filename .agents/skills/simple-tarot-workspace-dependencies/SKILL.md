@@ -42,10 +42,10 @@ If network is blocked, request approval instead of guessing.
 3. Apps use `dependencies` for concrete runtime providers.
 4. Shared libraries use `peerDependencies` for host-provided runtimes.
 5. Shared libraries also use `devDependencies` for local build, test, and Storybook providers.
-6. Do not make `@simpletarot/hooks` depend on `@simpletarot/ui`.
+6. Dependencies between shared packages flow one way: `@simpletarot/ui` may depend on `@simpletarot/hooks`, never the reverse.
 7. Put shared non-visual types in `packages/hooks` or a future small shared package, not in UI.
 8. Update exact peer pairs together, especially `@rneui/base` and `@rneui/themed`.
-9. Do not suppress Yarn peer warnings until the workspace ownership question has been answered.
+9. Settle which workspace owns an import before suppressing any Yarn peer warning.
 
 ## Workspace Expectations
 
@@ -57,8 +57,8 @@ It consumes `@simpletarot/ui` through `workspace:*`.
 `dependencies`; TypeScript, nodemon, and build tools belong in
 `devDependencies`.
 
-`packages/hooks` owns shared hook logic and non-visual application types. It
-must not import `@simpletarot/ui`. React and React DOM should remain peers and
+`packages/hooks` owns shared hook logic and non-visual application types (see
+rule 6). React and React DOM should remain peers and
 also exist as dev dependencies when local tests need them.
 
 `packages/ui` owns visual components and Storybook. It may depend on
@@ -95,6 +95,6 @@ For third-party warnings, inspect the peer tree:
 yarn explain peer-requirements <hash>
 ```
 
-Do not add testing-only packages to production apps only to quiet warnings
-unless the peer is actually required by a runtime path. Prefer documenting known
-optional upstream peers or using package extensions later.
+A production app's dependencies are its runtime requirements. When a warning
+names a testing-only peer, document it as a known optional upstream peer (or use
+package extensions later) and leave the app's manifest unchanged.

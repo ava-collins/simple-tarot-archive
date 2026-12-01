@@ -24,4 +24,5 @@ for the CDK API stack. Endpoints and response contracts: `README.md`.
 
 Changes to Bedrock, composer, evaluation, or persistence code go through the
 `simple-tarot-bedrock-changes` skill: change areas, contracts to preserve, and verification.
-Its `api-reference.md` holds the request path, file map, DynamoDB key shapes, and invariants.
+`.agents/skills/simple-tarot-bedrock-changes/api-reference.md` holds the request path, file
+map, DynamoDB key shapes, and invariants.

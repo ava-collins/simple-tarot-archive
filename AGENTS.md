@@ -3,8 +3,8 @@
 ## Workspace
 
 Yarn 4 workspace monorepo. Each workspace has a README; `apps/api`, `apps/infra`,
-`apps/tarot`, `packages/hooks`, and `packages/ui` also carry an `AGENTS.md` with rules
-for work inside them.
+`apps/tarot`, `packages/cards`, `packages/hooks`, and `packages/ui` also carry an
+`AGENTS.md` with rules for work inside them.
 
 | Workspace | Role |
 |---|---|
@@ -33,12 +33,13 @@ Scripts live in each `package.json`. The ones with non-obvious behavior:
 
 ### Environment files
 
-Each app ships an `.env.example`; copy it before running locally. Real env files
-stay out of git.
+Each workspace that needs env values ships an example file beside the real one;
+copy it before running locally. Real env files stay out of git.
 
 - `apps/api/.env` — auth mode, Bedrock settings, DynamoDB table, S3 log bucket.
 - `apps/infra/.env.dev`, `apps/infra/.env.prod` — CDK config; see `apps/infra/AGENTS.md`.
 - `apps/tarot/.env.local` — `EXPO_PUBLIC_*` values only: API URL, Cognito endpoints.
+- `packages/cards/.env` — `CARD_SVG_SOURCE_DIR`, needed only to regenerate card artwork.
 
 ### Commits
 
@@ -59,7 +60,7 @@ the maintainer's Obsidian vault, outside the repo, following the user-level
 agent-docs rule (`~/.claude/rules/agent-docs.md`; resolve the folder with
 `~/.claude/bin/agent-docs-path.sh`). A skill that names a repo-relative path such
 as `docs/superpowers/` is overridden by that rule; `docs/superpowers/` is
-git-ignored as a guard. Past specs and plans were moved there from git history.
+git-ignored as a guard.
 
 Ignore these when gathering context — they contain no architectural information
 and will waste your attention:

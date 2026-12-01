@@ -9,3 +9,8 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v57.0.0/ before 
 - Readings and avatars run as Expo Server Functions. Auth, SecureStore, navigation, form state,
   and avatar display/randomization stay client-side. Contract:
   `docs/server-functions-architecture.md`.
+
+## Verify
+
+`yarn workspace tarot test` and `yarn workspace tarot build-types`; `yarn ios` builds and
+runs the app in the iOS simulator.

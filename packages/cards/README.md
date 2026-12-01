@@ -68,7 +68,7 @@ The current deck index order is:
 
 ## Generating Cards
 
-The generator uses SVGR to transform raw SVG files into React Native SVG components. It reads the source directory from `CARD_SVG_SOURCE_DIR`; the script loads `.env` with `dotenv`, so local development can set the variable there.
+The generator uses SVGR to transform raw SVG files into React Native SVG components. It reads the source directory from `CARD_SVG_SOURCE_DIR`; the script loads `.env` with `dotenv`, so copy `.env.example` to `.env` and set the variable there.
 
 ```sh
 CARD_SVG_SOURCE_DIR=<PATH_TO_CARD_SVGS>
@@ -88,7 +88,7 @@ The source directory should contain one folder for each suite:
 -   `swords`
 -   `coins`
 
-The generated output mirrors that suite structure under `src/cards`. After cloning the repo or cleaning generated files, run the generator before building or rendering UI stories that depend on card faces.
+The generated output mirrors that suite structure under `src/cards`. Commit it together with the artwork or deck change that produced it.
 
 ## Validation
 
