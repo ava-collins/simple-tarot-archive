@@ -1,6 +1,6 @@
 ---
 name: simple-tarot-ui-stories
-description: Use when creating, editing, or reviewing components in Simple Tarot packages/ui/stories, Storybook stories, React Native Web UI states, or exported UI screens/forms.
+description: Use when creating or changing a Simple Tarot packages/ui component or screen: every change ships a matching Storybook story covering its visible states.
 ---
 
 # Simple Tarot UI Stories

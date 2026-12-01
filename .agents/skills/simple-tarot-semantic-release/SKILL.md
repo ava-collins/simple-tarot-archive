@@ -1,6 +1,6 @@
 ---
 name: simple-tarot-semantic-release
-description: Use when changing, debugging, or explaining Simple Tarot semantic-release, semantic-release-monorepo, Conventional Commits, release workflows, package changelogs, package versioning, release scripts, or release dry-runs.
+description: Use when changing or debugging Simple Tarot package releases — semantic-release config, release scripts and dry-runs — or when a Conventional Commit message's effect on package versions and changelogs matters.
 ---
 
 # Simple Tarot Semantic Release

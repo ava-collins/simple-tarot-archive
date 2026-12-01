@@ -1,6 +1,6 @@
 ---
 name: simple-tarot-documentation
-description: Use when adding, moving, or reviewing Simple Tarot documentation, README links, docs index entries, app README cross-links, or agent-facing documentation conventions.
+description: Use when adding, moving, or linking Simple Tarot docs — README index entries, docs/ reference files, app README cross-links — or when editing agent instruction files (AGENTS.md, CLAUDE.md, skills).
 ---
 
 # Simple Tarot Documentation

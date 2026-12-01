@@ -1,6 +1,6 @@
 ---
 name: simple-tarot-workspace-dependencies
-description: Use when changing Simple Tarot Yarn 4 workspace dependencies, package.json manifests, yarn.lock, peerDependencies/devDependencies, RNEUI package alignment, or first-party workspace links.
+description: Use when adding, removing, or moving a Simple Tarot dependency — package.json manifests, yarn.lock, peer vs dev ownership in shared packages — or when triaging Yarn peer warnings.
 ---
 
 # Simple Tarot Workspace Dependencies

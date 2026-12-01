@@ -80,9 +80,9 @@ Repository Orientation, never into this repository.
 ### Package and Platform Boundaries
 
 - Put reusable data fetching, resources, hooks, API clients, contracts, and non-visual orchestration in `packages/hooks`.
-- Keep `packages/ui` presentational. It must not initiate network requests, import app server actions, read environment variables, or own app-specific data fetching.
-- One bounded exception exists today: the `AvatarRollback` fallback inside `AccountScreen` fetches when no `avatarSlot` is injected, so Storybook can render the screen without a server. It is documented in `docs/server-functions-architecture.md`. Do not extend it or treat it as precedent.
-- Keep apps such as `apps/tarot` as thin platform composition layers. Do not place reusable logic only in the mobile app when a future web app would need to reproduce it.
+- Keep `packages/ui` presentational: it renders the data, status, resources, and callbacks it receives through props. Network requests, server actions, environment variables, and app data fetching belong in `packages/hooks` or the app.
+- One bounded exception exists today: the `AvatarRollback` fallback inside `AccountScreen` fetches when no `avatarSlot` is injected, so Storybook can render the screen without a server. It is documented in `docs/server-functions-architecture.md`. It is a one-off: route every new UI data need through `packages/hooks`.
+- Keep apps such as `apps/tarot` as thin platform composition layers. Logic a future web app would also need belongs in a shared package.
 
 ### UI Composition
 
@@ -94,7 +94,7 @@ Repository Orientation, never into this repository.
 
 - Prefer small, focused units with one primary responsibility.
 - Prefer pure, deterministic behavior: the same input produces the same output. Isolate I/O, time, randomness, environment access, and mutable state at explicit boundaries.
-- Extract common code after a second genuine use. Do not create speculative abstractions for a single call site.
+- Extract common code after a second genuine use.
 - Move reusable strings to the nearest owning constants module. Use package-level constants when a value crosses package or app boundaries.
 
 ### Configuration
@@ -106,19 +106,18 @@ Repository Orientation, never into this repository.
 ### React 19 Data Consumption
 
 - Prefer render-time Promise consumption with React 19 `use()`, Suspense fallbacks, and Error Boundaries when the flow can be modeled as a resource.
-- Avoid new `useEffect` plus `useState` fetch loops when the React 19 resource pattern is suitable.
 - Keep reusable fetching and resource creation in `packages/hooks`. Give `packages/ui` resolved data, status, resources, and callbacks through explicit interfaces.
 
 ### Checkpoints and Verification
 
-- Divide implementation plans into small, coherent major checkpoints. Do not pause between internal test-writing, test-running, and implementation steps within one checkpoint.
+- Divide implementation plans into small, coherent major checkpoints. Within one checkpoint, run test-writing, test-running, and implementation straight through.
 - Within every checkpoint, specify exact files, interfaces, tests, implementation steps, and automated verification commands.
 - After automated verification, leave the checkpoint changes uncommitted and end with concrete manual-verification instructions and an explicit stop.
-- The user validates the checkpoint and commits its files. Do not create the checkpoint commit on the user's behalf unless the user explicitly requests it.
-- Do not begin the next checkpoint until the user confirms validation, confirms the checkpoint commit, and explicitly authorizes continuation.
+- The user validates the checkpoint and commits its files; create the commit only when the user asks for it.
+- Begin the next checkpoint only after the user confirms validation and the commit and authorizes continuation.
 
 ### Documentation
 
 - Include a documentation checkpoint or explicit documentation work in the checkpoint that changes an architecture or operational contract.
 - Update affected architecture docs, app/package READMEs, operations guidance, links, and agent instructions.
-- Verify that documentation describes the resulting architecture and does not leave users or agents following stale paths.
+- Verify that documentation describes the resulting architecture and that every path, command, and link it names still exists.
