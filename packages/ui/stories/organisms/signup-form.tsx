@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Button from '../atoms/button';
 import FeedbackText from '../atoms/feedback-text';
 import InputField from '../molecules/input-field';
-import { KeyboardType, StyleSheet, View } from 'react-native';
+import { KeyboardTypeOptions, StyleSheet, View } from 'react-native';
 import type { FormError } from '@simpletarot/hooks/server';
 
 export interface SignupFormProps {
@@ -83,7 +83,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
         value: password,
         textContentType: 'password' as const,
         hasError: !!passwordError,
-        keyboardType: 'default' as KeyboardType,
+        keyboardType: 'default' as KeyboardTypeOptions,
         onChangeText: onPasswordChange
     };
 
@@ -93,7 +93,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
         value: confirmPassword,
         textContentType: 'password' as const,
         hasError: !!confirmPasswordError,
-        keyboardType: 'default' as KeyboardType,
+        keyboardType: 'default' as KeyboardTypeOptions,
         onChangeText: onConfirmPasswordChange
     };
 
@@ -103,7 +103,7 @@ const SignupForm: React.FC<SignupFormProps> = ({
         value: verificationCode,
         textContentType: 'oneTimeCode' as const,
         hasError: false,
-        keyboardType: 'number-pad' as KeyboardType,
+        keyboardType: 'number-pad' as KeyboardTypeOptions,
         onChangeText: onVerificationCodeChange
     };
 

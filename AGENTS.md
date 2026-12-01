@@ -8,7 +8,7 @@ Yarn 4 workspace monorepo. Each workspace has a README; `apps/api`, `apps/infra`
 
 | Workspace | Role |
 |---|---|
-| `apps/tarot` | Expo SDK 57 mobile app (expo-router); thin platform composition layer |
+| `apps/tarot` | Expo SDK 58 mobile app (expo-router); thin platform composition layer |
 | `apps/api` | Express 5 REST API: readings, reading history, avatars; also deployed as a Lambda |
 | `apps/infra` | AWS CDK v2: Cognito, Bedrock RAG, user-data, and API stacks per environment |
 | `packages/hooks` | Reusable data fetching, resources, API clients, auth form hooks |

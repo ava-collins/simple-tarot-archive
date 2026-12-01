@@ -12,6 +12,10 @@ import { useColorScheme } from 'react-native';
 
 import { AuthProvider } from '@/auth/auth-context';
 
+export const unstable_settings = {
+    anchor: 'account'
+};
+
 export default function TabLayout() {
     const colorScheme = useColorScheme();
     const pathname = usePathname();
@@ -22,7 +26,7 @@ export default function TabLayout() {
         <MobileView>
         <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
             <AuthProvider>
-                    <Stack initialRouteName="account" screenOptions={{ headerShown: false }}>
+                    <Stack screenOptions={{ headerShown: false }}>
                         <Stack.Screen name="account" />
                         <Stack.Screen name="auth/sign-in" />
                         <Stack.Screen name="auth/sign-up" />
