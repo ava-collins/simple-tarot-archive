@@ -26,5 +26,5 @@ needs explicit investigation and the user's approval.
 - `ApiStack` consumes other stacks' outputs with `ReferenceStrength.STRONG` (real
   CloudFormation Export/Import). The weak default silently keeps a replaced resource's old
   value, so keep it strong.
-- Bedrock RAG stack or API IAM changes follow `.agents/bedrock-rag-change-checklist.md`
-  (repo root).
+- Bedrock RAG, user-data, or API stack changes go through the `simple-tarot-bedrock-changes`
+  skill.

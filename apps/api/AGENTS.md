@@ -20,8 +20,8 @@ for the CDK API stack. Endpoints and response contracts: `README.md`.
 - Anyone may request a reading; only authenticated readings and failed attempts persist to
   DynamoDB. Request metadata goes to the S3 API log bucket, never to DynamoDB.
 
-## Changing Bedrock, corpus, or persistence code
+## Changing the reading pipeline
 
-Work through `.agents/bedrock-rag-change-checklist.md` (repo root) first: required reading,
-contracts to preserve, and verification commands. `.agents/bedrock-rag-api-reference.md` holds
-the request path, file map, DynamoDB key shapes, and invariants.
+Changes to Bedrock, composer, evaluation, or persistence code go through the
+`simple-tarot-bedrock-changes` skill: change areas, contracts to preserve, and verification.
+Its `api-reference.md` holds the request path, file map, DynamoDB key shapes, and invariants.
