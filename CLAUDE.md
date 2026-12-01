@@ -63,6 +63,10 @@ the system as built. Skip `assets/`, `.superpowers/`, `tools/`,
 `packages/cards/src/cards/`, `dist/`, and generated `CHANGELOG.md` files when
 building context — see `AGENTS.md` for why.
 
+Specs, plans, decision records, and research/review/test notes are agent working
+docs: they go to the Obsidian vault via the user-level agent-docs rule, never into
+this repo (no `docs/superpowers/`). See `AGENTS.md` → Repository Orientation.
+
 ## Architecture
 
 ### Monorepo layout

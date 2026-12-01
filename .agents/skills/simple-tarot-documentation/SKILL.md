@@ -25,8 +25,11 @@ the app or package README where a future reader naturally enters the repo.
     ships belongs in a subsystem doc — see
     `docs/bedrock_platform_decisions.md` for the pattern: decisions, the
     constraints behind them, and a superseded-decisions table. Do not add a
-    dated plan or checkpoint file to `docs/`; use the branch, the PR, or a
-    scratch location outside the repository.
+    dated plan or checkpoint file to `docs/`. Specs, plans, decision records,
+    and research/review/test notes are agent working docs: write them to the
+    maintainer's Obsidian vault per the user-level agent-docs rule
+    (`~/.claude/bin/agent-docs-path.sh` prints the folder), never under this
+    repository and never in `docs/superpowers/`.
 -   Documents describing unremediated security weaknesses stay out of this
     public repository. `docs/security_baseline.md` is the public summary; detail
     lives privately.

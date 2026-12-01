@@ -7,6 +7,14 @@ system as built — architecture, contracts, operations, and the decisions behin
 them. There is no plans directory and no planning section: design rationale that
 outlives the work belongs in a subsystem doc, not a dated plan file.
 
+Agent working documents — design specs, implementation plans, decision records,
+and research, review, or test notes — never go in this repository. They live in
+the maintainer's Obsidian vault, outside the repo, following the user-level
+agent-docs rule (`~/.claude/rules/agent-docs.md`; resolve the folder with
+`~/.claude/bin/agent-docs-path.sh`). A skill that names a repo-relative path such
+as `docs/superpowers/` is overridden by that rule; `docs/superpowers/` is
+git-ignored as a guard. Past specs and plans were moved there from git history.
+
 Ignore these when gathering context — they contain no architectural information
 and will waste your attention:
 
@@ -20,6 +28,8 @@ and will waste your attention:
 ## Implementation Plan Requirements
 
 Apply these rules whenever creating or executing a Simple Tarot implementation plan.
+Write the plan (and any spec it implements) to the agent-docs vault described in
+Repository Orientation, never into this repository.
 
 ### Package and Platform Boundaries
 

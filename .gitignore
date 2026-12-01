@@ -161,6 +161,9 @@ assets/corpus/
 # Superpowers local workflow scratch files
 .superpowers/
 
+# Agent working docs (specs, plans) live in the maintainer's notes vault, not the repo.
+docs/superpowers/
+
 # Private security test harness. Deliberately untracked: it drives real Cognito
 # accounts against a live API and must not be published or linked from public docs.
 # Described (without commands or paths) in docs/security_baseline.md.
