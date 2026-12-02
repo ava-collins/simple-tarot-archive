@@ -33,7 +33,7 @@ export default function ReadingHistoryRoute() {
             onSignInPress={() => router.push('/auth/sign-in' as Href)}
             readings={readings.map(reading => ({
                 createdAtLabel: formatCreatedAt(reading.createdAt),
-                key: reading.createdAt,
+                key: reading.entryId,
                 question: reading.question ?? 'Single Card Reading',
                 spread: reading.spread,
                 summary: reading.summary

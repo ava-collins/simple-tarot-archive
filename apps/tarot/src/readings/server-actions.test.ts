@@ -30,6 +30,7 @@ describe('reading server actions', () => {
         const listReadings = vi.fn().mockResolvedValue(response);
         createClientMock.mockReturnValue({
             createReading: vi.fn(),
+            getReading: vi.fn(),
             listReadings
         });
 
@@ -54,6 +55,7 @@ describe('reading server actions', () => {
         const createReading = vi.fn().mockResolvedValue(response);
         createClientMock.mockReturnValue({
             createReading,
+            getReading: vi.fn(),
             listReadings: vi.fn()
         });
 
@@ -95,6 +97,7 @@ describe('reading server actions', () => {
         });
         createClientMock.mockReturnValue({
             createReading,
+            getReading: vi.fn(),
             listReadings: vi.fn()
         });
 

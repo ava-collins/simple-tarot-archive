@@ -4,6 +4,7 @@ import {
 } from '../constants/tarot-api';
 import { parseJsonResponse, trimTrailingSlashes } from '../common/api-response';
 import type {
+    ReadingDetailResponse,
     ReadingHistoryResponse,
     ReadingRequest,
     ReadingResponse
@@ -15,6 +16,7 @@ export type TarotApiConfig = {
 
 export type TarotApiClient = {
     createReading: (request: ReadingRequest) => Promise<ReadingResponse>;
+    getReading: (entryId: string) => Promise<ReadingDetailResponse>;
     listReadings: () => Promise<ReadingHistoryResponse>;
 };
 
@@ -45,6 +47,20 @@ export function createTarotApiClient({
             });
 
             return parseJsonResponse<ReadingResponse>(response, {
+                logPrefix: '[tarot-api]',
+                method,
+                url
+            });
+        },
+        async getReading(entryId) {
+            const url = `${apiBaseUrl}${READINGS_ENDPOINT_PATH}/${encodeURIComponent(entryId)}`;
+            const method = 'GET';
+            const response = await fetch(url, {
+                headers: authHeaders,
+                method
+            });
+
+            return parseJsonResponse<ReadingDetailResponse>(response, {
                 logPrefix: '[tarot-api]',
                 method,
                 url

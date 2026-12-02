@@ -15,6 +15,7 @@ const historyResponse: ReadingHistoryResponse = {
     readings: [
         {
             createdAt: '2026-07-02T14:00:00.000Z',
+            entryId: 'MjAyNi0wNy0wMlQxNDowMDowMC4wMDBaI2xvY2FsLXNpbmdsZV9jYXJkLTA',
             metadata: {
                 itemCount: 1,
                 mode: 'local',
@@ -43,6 +44,7 @@ const readingResponse: ReadingResponse = {
 
 const createClient = (): TarotApiClient => ({
     createReading: vi.fn().mockResolvedValue(readingResponse),
+    getReading: vi.fn(),
     listReadings: vi.fn().mockResolvedValue(historyResponse)
 });
 
