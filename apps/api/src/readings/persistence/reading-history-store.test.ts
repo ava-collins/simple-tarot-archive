@@ -1,4 +1,4 @@
-import { PutCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, PutCommand, QueryCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { describe, expect, it, vi } from 'vitest';
 import { ReadingRequest, ReadingResponse, GeneratedReading } from '../contracts';
 import {
@@ -358,5 +358,71 @@ describe('createDynamoDbReadingHistoryStore', () => {
             ScanIndexForward: false,
             TableName: 'simple-tarot-dev-user-data'
         });
+    });
+
+    it('gets one successful reading by user-owned key', async () => {
+        const item = toSuccessfulReadingItem({
+            createdAt: '2026-07-02T14:00:00.000Z',
+            generatedReading,
+            readingResponse,
+            request,
+            userId: 'user-sub-123'
+        });
+        const send = vi.fn().mockResolvedValue({ Item: item });
+        const store = createDynamoDbReadingHistoryStore({
+            client: { send },
+            tableName: 'simple-tarot-dev-user-data'
+        });
+
+        await expect(
+            store.getSuccessfulReadingByUser({
+                createdAt: '2026-07-02T14:00:00.000Z',
+                readingId: 'reading-123',
+                userId: 'user-sub-123'
+            })
+        ).resolves.toEqual(item);
+
+        expect(send).toHaveBeenCalledWith(expect.any(GetCommand));
+        expect(send.mock.calls[0][0].input).toEqual({
+            Key: {
+                pk: 'USER#user-sub-123',
+                sk: 'READING#2026-07-02T14:00:00.000Z#reading-123'
+            },
+            TableName: 'simple-tarot-dev-user-data'
+        });
+    });
+
+    it('returns undefined when no reading exists at the key', async () => {
+        const store = createDynamoDbReadingHistoryStore({
+            client: { send: vi.fn().mockResolvedValue({}) },
+            tableName: 'simple-tarot-dev-user-data'
+        });
+
+        await expect(
+            store.getSuccessfulReadingByUser({
+                createdAt: '2026-07-02T14:00:00.000Z',
+                readingId: 'reading-123',
+                userId: 'user-sub-123'
+            })
+        ).resolves.toBeUndefined();
+    });
+
+    it('returns undefined for non-reading entities at the key', async () => {
+        const store = createDynamoDbReadingHistoryStore({
+            client: {
+                send: vi.fn().mockResolvedValue({
+                    Item: { entityType: 'readingAttempt', pk: 'USER#user-sub-123' }
+                })
+            },
+            tableName: 'simple-tarot-dev-user-data'
+        });
+
+        await expect(
+            store.getSuccessfulReadingByUser({
+                createdAt: '2026-07-02T14:00:00.000Z',
+                readingId: 'reading-123',
+                userId: 'user-sub-123'
+            })
+        ).resolves.toBeUndefined();
     });
 });

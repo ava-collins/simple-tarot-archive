@@ -92,7 +92,16 @@ export type ListSuccessfulReadingsByUserInput = {
     userId: string;
 };
 
+export type GetSuccessfulReadingByUserInput = {
+    createdAt: string;
+    readingId: string;
+    userId: string;
+};
+
 export type ReadingHistoryStore = {
+    getSuccessfulReadingByUser(
+        input: GetSuccessfulReadingByUserInput
+    ): Promise<ReadingHistoryRecord | undefined>;
     listSuccessfulReadingsByUser(
         input: ListSuccessfulReadingsByUserInput
     ): Promise<ReadingHistoryRecord[]>;

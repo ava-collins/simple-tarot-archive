@@ -9,8 +9,19 @@ import {
     BedrockThrottledError
 } from './bedrock/errors';
 import { toApiError } from './errors';
+import { ReadingNotFoundError } from './readings/reading-not-found-error';
 
 describe('toApiError', () => {
+    it('maps missing saved readings to a 404 response', () => {
+        expect(toApiError(new ReadingNotFoundError())).toEqual({
+            status: 404,
+            body: {
+                code: 'READING_NOT_FOUND',
+                message: 'Reading not found.'
+            }
+        });
+    });
+
     it('maps unauthorized errors to a generic 401 response', () => {
         const error = Object.assign(new Error('token details should not leak'), {
             name: 'UnauthorizedError',
