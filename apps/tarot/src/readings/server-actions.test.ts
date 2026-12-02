@@ -16,13 +16,47 @@ vi.mock('@/config/tarot-api-config', () => ({
 vi.mock('server-only', () => ({}));
 
 import { createTarotApiClient } from '@simpletarot/hooks/server';
-import { createOneCardReadingOnServer, listReadingsOnServer } from './server-actions';
+import {
+    createOneCardReadingOnServer,
+    getReadingOnServer,
+    listReadingsOnServer
+} from './server-actions';
 
 const createClientMock = vi.mocked(createTarotApiClient);
 
 describe('reading server actions', () => {
     beforeEach(() => {
         createClientMock.mockReset();
+    });
+
+    it('gets one reading through the existing API client with the access token', async () => {
+        const response = {
+            createdAt: '2026-07-02T14:00:00.000Z',
+            entryId: 'e1',
+            reading: {
+                citations: [],
+                metadata: { itemCount: 1, mode: 'local' as const },
+                positions: [],
+                readingId: 'local-single_card-0',
+                spread: 'single_card',
+                summary: 'A clear beginning.'
+            }
+        };
+        const getReading = vi.fn().mockResolvedValue(response);
+        createClientMock.mockReturnValue({
+            createReading: vi.fn(),
+            getReading,
+            listReadings: vi.fn()
+        });
+
+        await expect(
+            getReadingOnServer({ accessToken: 'access-token', entryId: 'e1' })
+        ).resolves.toEqual(response);
+        expect(createClientMock).toHaveBeenCalledWith({
+            accessToken: 'access-token',
+            baseUrl: 'https://api.example.com'
+        });
+        expect(getReading).toHaveBeenCalledWith('e1');
     });
 
     it('lists readings through the existing API client with the access token', async () => {

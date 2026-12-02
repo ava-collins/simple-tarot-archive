@@ -103,11 +103,24 @@ even though the API contract, the result screen's rotation, and the card SVGs al
 support them. A full shuffle-and-reverse implementation exists in the hooks
 package but is not exported.
 
-Both flows call:
+**`/readings/[entryId]` reopens a saved reading.** Tapping a card on the
+history screen (`/readings`) pushes this route with the reading's opaque
+`entryId`. It fetches the stored reading through `getReadingOnServer` and
+`useReadingDetail`, maps it with `toSingleCardView`, and renders
+`SavedReadingScreen`, which shows the same `SingleCardResultScreen` as the
+original draw. Done and History replace the route with `/readings`. A
+non-single-card reading shows an unsupported message; a missing or failed
+reading shows a "couldn't be opened" message. Deep links
+(`tarot://readings/<entryId>`) work for signed-in users; a signed-out user sees
+a sign-in prompt and, after signing in, lands on `/account` (there is no
+return-to-path yet).
+
+The reading flows call:
 
 - `POST /readings` to generate and persist a reading
 - `GET /readings` to fetch only the signed-in user's successful readings,
   newest first
+- `GET /readings/:entryId` to reopen one saved reading
 
 Failed generation attempts are persisted by the API for support/admin use but
 are not shown in the mobile history screen.

@@ -66,7 +66,10 @@ single `RetrieveAndGenerate` call to explicit `Retrieve` followed by `Converse`.
 - Reading history derives its DynamoDB partition key from the verified subject. **There is no
   `userId` request parameter to tamper with** — a caller cannot address another user's data,
   because the identity is never taken from the request.
-- `GET /readings` fails closed when no authenticated user is present.
+- `GET /readings` and `GET /readings/:entryId` fail closed when no authenticated user is present.
+- `GET /readings/:entryId` builds its DynamoDB key from the verified subject plus the decoded
+  id, so another user's `entryId` addresses the caller's own partition and returns 404.
+  Malformed ids are rejected before any DynamoDB call.
 - Cognito is configured to avoid user-existence disclosure at the app-client level, requires a
   12-character mixed-complexity password, verifies email, and uses a public client with no secret.
 

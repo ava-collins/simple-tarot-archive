@@ -28,6 +28,14 @@ also validate Cognito bearer tokens directly when Cognito auth env vars are set.
     -   Returns only successful readings for the signed-in user.
     -   Sorts newest first through the DynamoDB sort key query.
     -   Excludes failed attempts from user-facing history.
+    -   Gives each item an `entryId` (see [Saved reading ids](#saved-reading-ids)).
+-   `GET /readings/:entryId`
+    -   Returns one of the signed-in user's successful readings as
+        `{ entryId, createdAt, question?, reading }`, where `reading` is the stored
+        `ReadingResponse` exactly as saved. Nothing is regenerated.
+    -   Reads with a single `GetItem` on the caller's own `pk` and the reading's `sk`.
+    -   Returns `404 READING_NOT_FOUND` for a malformed id, another user's id, a
+        missing item, or an item at that key that is not a successful reading.
 
 ## DynamoDB Table Shape
 
@@ -60,6 +68,18 @@ sk = READING#<createdAt>#<readingId>
 Successful readings store the complete `ReadingResponse`, complete
 `GeneratedReading`, original request, original `question` when provided,
 `generationMetadata`, timestamps, and optional `requestId`.
+
+### Saved reading ids
+
+`readingId` is deterministic (`<mode>-<spread>-<cardIndexes>`), so drawing the
+same card twice produces the same `readingId`. The unique identity of a saved
+reading is its sort key. The API therefore exposes an opaque `entryId`: the
+base64url encoding of `<createdAt>#<readingId>`, built and parsed only in
+`apps/api/src/readings/persistence/reading-entry-id.ts`. Clients treat it as an
+opaque string. Decoding rejects anything that is not URL-safe, lacks the `#`,
+has a non-canonical ISO `createdAt`, or has a `readingId` outside
+`[A-Za-z0-9_-]`, so malformed ids never reach DynamoDB. The key is always built
+from the verified caller's `userId`, never from the id.
 
 Failed generation attempts:
 

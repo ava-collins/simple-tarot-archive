@@ -101,7 +101,9 @@ error, metadata, and rollback details.
 
 `GET /readings` returns only the signed-in user's successful readings, newest
 first. Failed generation attempts are persisted for support/admin use but are
-not returned to the mobile app history screen.
+not returned to the mobile app history screen. `GET /readings/:entryId` returns
+one stored reading verbatim and never calls Bedrock; see
+[User Reading Persistence](user_reading_persistence.md#saved-reading-ids).
 
 ## Development Evaluation Flow
 
