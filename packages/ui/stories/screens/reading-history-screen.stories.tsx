@@ -25,6 +25,7 @@ const baseArgs = {
     isLoading: false,
     isSignedIn: true,
     onCreateReadingPress: () => console.log('Create reading pressed'),
+    onReadingPress: (key: string) => console.log('Reading pressed', key),
     onRefresh: () => console.log('Refresh readings'),
     onSignInPress: () => console.log('Sign in pressed')
 };

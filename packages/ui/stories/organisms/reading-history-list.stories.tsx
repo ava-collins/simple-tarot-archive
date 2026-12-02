@@ -45,6 +45,23 @@ export const Populated: Story = {
     }
 };
 
+export const PressableReadings: Story = {
+    args: {
+        emptyMessage: 'No saved readings yet.',
+        isLoading: false,
+        onCreateReadingPress: () => console.log('Generate reading pressed'),
+        onReadingPress: fn(),
+        onRefresh: () => console.log('Refresh readings'),
+        readings: sampleReadings
+    },
+    play: async ({ args, canvas, userEvent }) => {
+        await userEvent.click(
+            canvas.getByRole('button', { name: 'Open reading: Where should I focus?' })
+        );
+        await expect(args.onReadingPress).toHaveBeenCalledWith('reading-2');
+    }
+};
+
 export const Empty: Story = {
     args: {
         emptyMessage: 'No saved readings yet.',

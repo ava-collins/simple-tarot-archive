@@ -1,8 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
+import PressableSurface from '../atoms/pressable-surface';
 import theme from '../utils/theme';
 
 export type ReadingListCardProps = {
     createdAtLabel: string;
+    onPress?: () => void;
     question: string;
     spread: string;
     summary: string;
@@ -10,11 +12,12 @@ export type ReadingListCardProps = {
 
 export default function ReadingListCard({
     createdAtLabel,
+    onPress,
     question,
     spread,
     summary
 }: ReadingListCardProps) {
-    return (
+    const card = (
         <View style={styles.card}>
             <Text style={styles.questionText}>{question}</Text>
             <Text style={styles.metaText}>
@@ -22,6 +25,18 @@ export default function ReadingListCard({
             </Text>
             <Text style={styles.summaryText}>{summary}</Text>
         </View>
+    );
+
+    if (!onPress) {
+        return card;
+    }
+
+    return (
+        <PressableSurface
+            accessibilityLabel={`Open reading: ${question}`}
+            onPress={onPress}>
+            {card}
+        </PressableSurface>
     );
 }
 

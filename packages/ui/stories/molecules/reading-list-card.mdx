@@ -14,6 +14,14 @@ formatting happens before data reaches this molecule.
 
 <Canvas of={ReadingListCardStories.WithoutQuestion} />
 
+## Pressable
+
+With `onPress`, the card is wrapped in the `PressableSurface` atom and is
+announced as `Open reading: {question}`. The `Pressable` story verifies that
+pressing invokes `onPress`.
+
+<Canvas of={ReadingListCardStories.Pressable} />
+
 ## Palette
 
 Neutral surfaces, text, borders, and actions use the shared black, white, and
@@ -23,6 +31,7 @@ color.
 ## Props
 
 - `createdAtLabel`: Already formatted reading timestamp.
+- `onPress`: Optional. Makes the whole card tappable.
 - `question`: Display question or caller-provided fallback text.
 - `spread`: Reading spread label.
 - `summary`: Reading summary text.

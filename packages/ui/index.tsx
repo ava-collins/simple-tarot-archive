@@ -29,6 +29,8 @@ export type { NewReadingScreenProps } from './stories/screens/new-reading-screen
 export { default as SingleCardReadingScreen } from './stories/screens/single-card-reading-screen';
 export type { SingleCardReadingScreenProps } from './stories/screens/single-card-reading-screen';
 export { default as SingleCardResultScreen } from './stories/screens/single-card-result-screen';
+export { default as SavedReadingScreen } from './stories/screens/saved-reading-screen';
+export type { SavedReadingScreenProps } from './stories/screens/saved-reading-screen';
 export type { SingleCardResultScreenProps } from './stories/screens/single-card-result-screen';
 export { default as LoginScreen } from './stories/screens/login-screen';
 export type { LoginScreenProps } from './stories/screens/login-screen';

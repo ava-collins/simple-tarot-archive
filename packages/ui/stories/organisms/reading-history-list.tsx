@@ -14,6 +14,7 @@ export type ReadingHistoryListProps = {
     emptyMessage: string;
     isLoading: boolean;
     onCreateReadingPress: () => void;
+    onReadingPress?: (key: string) => void;
     onRefresh: () => void;
     readings: Array<{
         createdAtLabel: string;
@@ -28,6 +29,7 @@ export default function ReadingHistoryList({
     emptyMessage,
     isLoading,
     onCreateReadingPress,
+    onReadingPress,
     onRefresh,
     readings
 }: ReadingHistoryListProps) {
@@ -51,6 +53,11 @@ export default function ReadingHistoryList({
                 <ReadingListCard
                     key={reading.key}
                     createdAtLabel={reading.createdAtLabel}
+                    onPress={
+                        onReadingPress
+                            ? () => onReadingPress(reading.key)
+                            : undefined
+                    }
                     question={reading.question}
                     spread={reading.spread}
                     summary={reading.summary}

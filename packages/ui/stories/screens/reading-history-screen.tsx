@@ -13,6 +13,7 @@ export type ReadingHistoryScreenProps = {
     isLoading: boolean;
     isSignedIn: boolean;
     onCreateReadingPress: () => void;
+    onReadingPress?: (key: string) => void;
     onRefresh: () => void;
     onSignInPress: () => void;
     readings: ReadingHistoryListProps['readings'];
@@ -24,6 +25,7 @@ export default function ReadingHistoryScreen({
     isLoading,
     isSignedIn,
     onCreateReadingPress,
+    onReadingPress,
     onRefresh,
     onSignInPress,
     readings
@@ -70,6 +72,7 @@ export default function ReadingHistoryScreen({
                     emptyMessage="No saved readings yet."
                     isLoading={isLoading}
                     onCreateReadingPress={onCreateReadingPress}
+                    onReadingPress={onReadingPress}
                     onRefresh={onRefresh}
                     readings={readings}
                 />
