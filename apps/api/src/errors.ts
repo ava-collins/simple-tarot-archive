@@ -32,6 +32,16 @@ export function toApiError(error: unknown): ApiError {
         };
     }
 
+    if (errorName(error) === 'ReadingNotFoundError') {
+        return {
+            status: 404,
+            body: {
+                code: 'READING_NOT_FOUND',
+                message: 'Reading not found.'
+            }
+        };
+    }
+
     if (errorName(error) === 'ThrottlingException') {
         return {
             status: 429,

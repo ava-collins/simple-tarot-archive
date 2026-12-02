@@ -1,0 +1,22 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as PressableSurfaceStories from './pressable-surface.stories';
+
+<Meta of={PressableSurfaceStories.default} title='PressableSurface'/>
+
+# PressableSurface
+
+Wraps a composed surface, such as a list card, so the whole surface is
+tappable. It adds button accessibility semantics and pressed opacity feedback
+and exposes no style escape hatch: the child owns its own layout and colors.
+Use `Button` for labelled actions; use this only when the tappable thing is
+content.
+
+<Canvas of={PressableSurfaceStories.Default} />
+
+The `Default` story verifies that pressing invokes `onPress`.
+
+## Props
+
+- `accessibilityLabel`: Required screen-reader label for the surface.
+- `children`: The content to make tappable.
+- `onPress`: Called when the surface is pressed.

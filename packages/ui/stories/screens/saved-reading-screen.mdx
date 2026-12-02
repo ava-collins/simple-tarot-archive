@@ -1,0 +1,52 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as SavedReadingScreenStories from './saved-reading-screen.stories';
+
+<Meta of={SavedReadingScreenStories.default} title='SavedReadingScreen'/>
+
+# SavedReadingScreen
+
+Reopens one saved reading from history. The route layer fetches the stored
+reading and passes its status and display-ready card; this screen only
+chooses which state to show.
+
+A ready reading renders `SingleCardResultScreen` unchanged, so a reopened
+reading looks exactly as it did when first drawn. Done and History both call
+`onHistoryPress`. Every other state composes the shared `ScreenState`
+molecule inside `MobileView`.
+
+<Canvas of={SavedReadingScreenStories.Ready} />
+
+The `Ready` story verifies that Done invokes `onHistoryPress`.
+
+<Canvas of={SavedReadingScreenStories.ReadyReversed} />
+
+## Loading
+
+<Canvas of={SavedReadingScreenStories.Loading} />
+
+## Could Not Open
+
+Shown for a missing reading or any fetch error. The `Error` story verifies
+that Back to history invokes `onHistoryPress`.
+
+<Canvas of={SavedReadingScreenStories.Error} />
+
+## Unsupported Spread
+
+Shown when the stored reading is not a single-card reading.
+
+<Canvas of={SavedReadingScreenStories.Unsupported} />
+
+## Auth States
+
+<Canvas of={SavedReadingScreenStories.AuthLoading} />
+
+<Canvas of={SavedReadingScreenStories.SignedOut} />
+
+## Props
+
+- `isAuthLoading`, `isSignedIn`: Session state from the route layer.
+- `status`: `loading`, `ready`, `error`, or `unsupported`.
+- `reading`: The single card to show when `status` is `ready`.
+- `onHistoryPress`: Back to history; also used by Done.
+- `onSignInPress`: Sign-in prompt action.

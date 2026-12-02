@@ -135,7 +135,13 @@ DynamoDB, S3, or Bedrock credentials.
 - writes request/diagnostic metadata to the S3 API log bucket when configured
 
 `GET /readings` returns only successful readings for the signed-in user,
-newest first. Failed attempts remain API/admin-only.
+newest first, each with an opaque `entryId` (base64url of
+`<createdAt>#<readingId>`, `persistence/reading-entry-id.ts`). Failed attempts
+remain API/admin-only.
+
+`GET /readings/:entryId` returns one stored `ReadingResponse` verbatim via
+`GetItem` on the caller's `pk`; malformed or foreign ids return
+`404 READING_NOT_FOUND`. It never calls Bedrock.
 
 DynamoDB key shapes:
 
@@ -309,8 +315,9 @@ The mobile app reads:
 EXPO_PUBLIC_TAROT_API_URL=<ApiUrl output>
 ```
 
-It calls `POST /readings` to generate and persist readings, and `GET /readings`
-to fetch successful signed-in user history. Keep failed attempts hidden from
+It calls `POST /readings` to generate and persist readings, `GET /readings`
+to fetch successful signed-in user history, and `GET /readings/:entryId` to
+reopen one saved reading at `/readings/[entryId]`. Keep failed attempts hidden from
 the user-facing history screen unless product requirements change.
 
 ## Verification Commands

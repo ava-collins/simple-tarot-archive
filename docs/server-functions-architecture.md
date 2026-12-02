@@ -11,7 +11,7 @@ Auth, token storage, navigation, and form state stay client-side and are expecte
 | Concern                                                                         | Owner                                                                                   |
 | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | Server-side reading and avatar wrappers                                         | `apps/tarot/src/readings/server-actions.ts`, `apps/tarot/src/avatars/server-actions.ts` |
-| Reading contracts, clients, request builders, resources, `useRscReadingHistory` | `packages/hooks/src/readings`                                                           |
+| Reading contracts, clients, request builders, resources, `useRscReadingHistory`, `useReadingDetail`, `toSingleCardView` | `packages/hooks/src/readings` |
 | Avatar contracts, clients, resources, `useRscAvatarImage`                       | `packages/hooks/src/avatars`                                                            |
 | Mobile screens consumed by the routes                                           | `packages/ui/stories/screens`                                                           |
 | Cognito auth, SecureStore, navigation, form state                               | `apps/tarot` (client-side)                                                              |

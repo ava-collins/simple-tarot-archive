@@ -12,12 +12,15 @@ describe('hooks package entrypoints', () => {
         expect(ServerHooks).toHaveProperty('createReadingHistoryResource');
         expect(ServerHooks).toHaveProperty('createAvatarThumbnailsResource');
         expect(ServerHooks).not.toHaveProperty('useRscReadingHistory');
+        expect(ServerHooks).not.toHaveProperty('useReadingDetail');
         expect(ServerHooks).not.toHaveProperty('useRscAvatarImage');
         expect(ServerHooks).not.toHaveProperty('useLoginForm');
     });
 
     it('exposes client hooks from the client entrypoint', () => {
         expect(ClientHooks).toHaveProperty('useRscReadingHistory');
+        expect(ClientHooks).toHaveProperty('useReadingDetail');
+        expect(ClientHooks).toHaveProperty('toSingleCardView');
         expect(ClientHooks).toHaveProperty('useRscAvatarImage');
         expect(ClientHooks).toHaveProperty('useLoginForm');
         expect(ClientHooks).toHaveProperty('useForgotPasswordForm');

@@ -29,11 +29,12 @@ export default function ReadingHistoryRoute() {
             isLoading={isLoading}
             isSignedIn={isSignedIn}
             onCreateReadingPress={() => router.push('/readings/new' as Href)}
+            onReadingPress={entryId => router.push(`/readings/${entryId}` as Href)}
             onRefresh={refresh}
             onSignInPress={() => router.push('/auth/sign-in' as Href)}
             readings={readings.map(reading => ({
                 createdAtLabel: formatCreatedAt(reading.createdAt),
-                key: reading.createdAt,
+                key: reading.entryId,
                 question: reading.question ?? 'Single Card Reading',
                 spread: reading.spread,
                 summary: reading.summary

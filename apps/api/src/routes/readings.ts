@@ -9,6 +9,11 @@ import {
 } from '../readings/contracts';
 import { createLocalGeneratedReading } from '../readings/local-generated-reading';
 import {
+    decodeReadingEntryId,
+    encodeReadingEntryId
+} from '../readings/persistence/reading-entry-id';
+import { ReadingNotFoundError } from '../readings/reading-not-found-error';
+import {
     ReadingHistoryRecord,
     ReadingHistoryStore
 } from '../readings/persistence/contracts';
@@ -50,8 +55,15 @@ const generationMetadataFor = (
     mode
 });
 
+const entryIdFor = (record: ReadingHistoryRecord) =>
+    encodeReadingEntryId({
+        createdAt: record.createdAt,
+        readingId: record.readingId
+    });
+
 const historyItemFor = (record: ReadingHistoryRecord) => ({
     createdAt: record.createdAt,
+    entryId: entryIdFor(record),
     metadata: record.readingResponse.metadata,
     question: record.question,
     readingId: record.readingId,
@@ -196,10 +208,57 @@ export const createListReadingsHandler = ({
     }
 };
 
+export const createGetReadingHandler = ({
+    readingHistoryStore
+}: Pick<ReadingsRouterOptions, 'readingHistoryStore'> = {}): RequestHandler => async (
+    req,
+    res,
+    next
+) => {
+    const userId = authenticatedUserIdFor(res);
+
+    if (!userId) {
+        next(new UnauthorizedError());
+
+        return;
+    }
+
+    const entryKey = decodeReadingEntryId(String(req.params.entryId ?? ''));
+
+    if (!entryKey || !readingHistoryStore) {
+        next(new ReadingNotFoundError());
+
+        return;
+    }
+
+    try {
+        const record = await readingHistoryStore.getSuccessfulReadingByUser({
+            ...entryKey,
+            userId
+        });
+
+        if (!record) {
+            next(new ReadingNotFoundError());
+
+            return;
+        }
+
+        res.status(200).json({
+            createdAt: record.createdAt,
+            entryId: entryIdFor(record),
+            question: record.question,
+            reading: record.readingResponse
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 export const createReadingsRouter = (options: ReadingsRouterOptions = {}) => {
     const router = Router();
 
     router.get('/readings', createListReadingsHandler(options));
+    router.get('/readings/:entryId', createGetReadingHandler(options));
     router.post('/readings', createPostReadingHandler(options));
 
     return router;

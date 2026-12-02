@@ -27,6 +27,7 @@ const atomFiles = [
     'stories/atoms/button.tsx',
     'stories/atoms/input.tsx',
     'stories/atoms/feedback-text.tsx',
+    'stories/atoms/pressable-surface.tsx',
     'stories/molecules/input-field.tsx',
     'stories/molecules/screen-state.tsx'
 ];
@@ -39,6 +40,7 @@ const screenStateFiles = [
     'stories/screens/logout-callback-screen.tsx',
     'stories/screens/new-reading-screen.tsx',
     'stories/screens/reading-history-screen.tsx',
+    'stories/screens/saved-reading-screen.tsx',
     'stories/screens/single-card-reading-screen.tsx'
 ];
 
@@ -50,6 +52,7 @@ const readingFiles = [
     'stories/organisms/reading-history-list.tsx',
     'stories/screens/new-reading-screen.tsx',
     'stories/screens/reading-history-screen.tsx',
+    'stories/screens/saved-reading-screen.tsx',
     'stories/screens/single-card-reading-screen.tsx',
     'stories/screens/single-card-result-screen.tsx',
     'stories/molecules/reading-list-card.tsx'

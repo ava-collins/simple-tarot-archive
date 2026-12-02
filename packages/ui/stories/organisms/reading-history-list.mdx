@@ -30,5 +30,7 @@ remain display-only.
 - `emptyMessage`: Text shown when there are no rows and loading is false.
 - `isLoading`: Drives the refresh control state.
 - `onCreateReadingPress`: Called from the empty-state action.
+- `onReadingPress`: Optional. When set, each card is tappable and calls it
+  with that row's `key`. The `PressableReadings` story verifies this.
 - `onRefresh`: Called by pull-to-refresh.
 - `readings`: Display-ready reading rows.

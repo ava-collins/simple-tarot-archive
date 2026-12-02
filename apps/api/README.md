@@ -14,6 +14,7 @@
 -   `GET /avatars`
 -   `POST /readings`
 -   `GET /readings`
+-   `GET /readings/:entryId`
 -   development only: `POST /reading-evaluations`
 
 `GET /avatars` returns `{ thumbnails: string[] }` — a list of image URLs sourced
@@ -35,7 +36,13 @@ and created timestamp. Authenticated failed generation attempts are persisted
 with sanitized failure fields and are excluded from user-facing history.
 
 `GET /readings` returns the signed-in user's successful reading history newest
-first.
+first. Each item carries an opaque `entryId`.
+
+`GET /readings/:entryId` returns one saved reading as
+`{ entryId, createdAt, question?, reading }`, with `reading` exactly as stored.
+It returns `404 READING_NOT_FOUND` for a malformed id or a reading the caller
+does not own. See
+[User Reading Persistence](../../docs/user_reading_persistence.md#saved-reading-ids).
 
 `POST /reading-evaluations` accepts the same reading request and runs the same composer,
 retrieval, evidence, prompt, and Converse execution exactly once. It returns the normal reading

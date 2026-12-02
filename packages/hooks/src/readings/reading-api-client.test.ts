@@ -72,6 +72,7 @@ describe('createTarotApiClient', () => {
             readings: [
                 {
                     createdAt: '2026-07-02T14:00:00.000Z',
+                    entryId: 'MjAyNi0wNy0wMlQxNDowMDowMC4wMDBaI2xvY2FsLXNpbmdsZV9jYXJkLTA',
                     metadata: readingResponse.metadata,
                     question: 'What should I notice today?',
                     readingId: 'local-single_card-0',
@@ -158,5 +159,52 @@ describe('createTarotApiClient', () => {
             status: 404,
             url: 'https://api.example.com/readings'
         });
+    });
+
+    it('gets one reading by entry id with the access token', async () => {
+        const detailResponse = {
+            createdAt: '2026-07-02T14:00:00.000Z',
+            entryId: 'abc_-1',
+            question: 'What should I notice today?',
+            reading: readingResponse
+        };
+        const fetchMock = vi.fn().mockResolvedValue(jsonResponse(detailResponse));
+        vi.stubGlobal('fetch', fetchMock);
+
+        const client = createTarotApiClient({
+            accessToken: 'access-token',
+            baseUrl: 'https://api.example.com/dev'
+        });
+
+        await expect(client.getReading('abc_-1')).resolves.toEqual(detailResponse);
+        expect(fetchMock).toHaveBeenCalledWith(
+            'https://api.example.com/dev/readings/abc_-1',
+            {
+                headers: {
+                    Authorization: 'Bearer access-token'
+                },
+                method: 'GET'
+            }
+        );
+    });
+
+    it('rejects when the reading is not found', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue(
+                jsonResponse(
+                    { code: 'READING_NOT_FOUND', message: 'Reading not found.' },
+                    false,
+                    404
+                )
+            )
+        );
+
+        const client = createTarotApiClient({
+            accessToken: 'access-token',
+            baseUrl: 'https://api.example.com/dev'
+        });
+
+        await expect(client.getReading('missing')).rejects.toThrow('Reading not found.');
     });
 });

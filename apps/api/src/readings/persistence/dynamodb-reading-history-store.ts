@@ -1,6 +1,7 @@
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import {
     DynamoDBDocumentClient,
+    GetCommand,
     PutCommand,
     QueryCommand,
     UpdateCommand,
@@ -156,6 +157,20 @@ export const createDynamoDbReadingHistoryStore = ({
     client = defaultDocumentClient(),
     tableName
 }: DynamoDbReadingHistoryStoreOptions): ReadingHistoryStore => ({
+    async getSuccessfulReadingByUser({ createdAt, readingId, userId }) {
+        const response = await client.send(
+            new GetCommand({
+                Key: {
+                    pk: userPartitionKey(userId),
+                    sk: readingSortKey(createdAt, readingId)
+                },
+                TableName: tableName
+            })
+        );
+        const item = response.Item as ReadingHistoryRecord | undefined;
+
+        return item?.entityType === 'reading' ? item : undefined;
+    },
     async listSuccessfulReadingsByUser({ limit, userId }) {
         const response = await client.send(
             new QueryCommand({

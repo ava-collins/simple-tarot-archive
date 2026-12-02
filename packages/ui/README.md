@@ -17,7 +17,8 @@ auth and tarot reading flows.
 
 `stories/atoms` provides visual primitives such as `Card`, `CardDeck`,
 `CardDeal`, `Background`, `StartArrow`, `AvatarDisplay`, `AvatarRollback`,
-`Button`, `Input`, and `FeedbackText`.
+`Button`, `Input`, `FeedbackText`, and `PressableSurface` (makes a composed
+surface such as `ReadingListCard` tappable).
 
 `stories/molecules` combines atoms into focused rows and cards such as
 `InputField`, `ScreenState`, `QuickNav`, `ReadingListCard`, and `ShuffleCard`.
@@ -26,12 +27,13 @@ auth and tarot reading flows.
 `LoginForm`, `SignupForm`, `ForgotPasswordForm`, `UserAccount`, `Shuffle`,
 `DealCards`, `NewReading`, `ReadingHistoryList`, and `NewReadingForm`.
 
-`stories/screens` provides the top-level mobile screens. Eleven are exported and
+`stories/screens` provides the top-level mobile screens. Twelve are exported and
 consumed by `apps/tarot`: `AccountScreen`, `LoginScreen`, `SignupScreen`,
 `CognitoSignInScreen`, `AuthCallbackScreen`, `SignOutScreen`,
 `LogoutCallbackScreen`, `ReadingHistoryScreen`, `NewReadingScreen`,
-`SingleCardReadingScreen`, and `SingleCardResultScreen`. The two single-card
-screens are the MVP reading flow; see
+`SingleCardReadingScreen`, `SingleCardResultScreen`, and `SavedReadingScreen`.
+The two single-card screens are the MVP reading flow, and `SavedReadingScreen`
+reopens a saved reading from history by wrapping `SingleCardResultScreen`; see
 [the app's reading flows](../../apps/tarot/README.md#reading-flows).
 
 `ForgotPasswordScreen` and `HomeScreen` also live here but are **not exported**

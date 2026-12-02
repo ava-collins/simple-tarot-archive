@@ -42,8 +42,9 @@ shared types and constants; use `/client` for React hooks in client components.
 
 ## Contents
 
-`src/readings` — reading contracts, the readings REST client, the one-card request builder, resource
-helpers, and `useRscReadingHistory`.
+`src/readings` — reading contracts, the readings REST client (`createReading`, `listReadings`,
+`getReading`), the one-card request builder, resource helpers, `useRscReadingHistory`,
+`useReadingDetail` (loads one saved reading by `entryId`), and the pure `toSingleCardView` mapper.
 
 `src/avatars` — avatar contracts, the avatar REST client, resource helpers, and `useRscAvatarImage`.
 

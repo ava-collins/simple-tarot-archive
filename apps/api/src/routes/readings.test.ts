@@ -18,7 +18,11 @@ import {
     type ReadingExecutor
 } from '../readings/reading-executor';
 import { mapGeneratedReadingResponse } from '../readings/response-mapper';
+import { encodeReadingEntryId } from '../readings/persistence/reading-entry-id';
+import { ReadingNotFoundError } from '../readings/reading-not-found-error';
+import { UnauthorizedError } from '../auth/auth-context';
 import {
+    createGetReadingHandler,
     createListReadingsHandler,
     createPostReadingHandler
 } from './readings';
@@ -70,6 +74,7 @@ const authenticatedUser: AuthenticatedUser = {
 };
 
 const createStore = (): ReadingHistoryStore => ({
+    getSuccessfulReadingByUser: vi.fn(),
     listSuccessfulReadingsByUser: vi.fn(),
     saveFailedReadingAttempt: vi.fn(),
     saveSuccessfulReading: vi.fn()
@@ -548,6 +553,10 @@ describe('createListReadingsHandler', () => {
             readings: [
                 {
                     createdAt: '2026-07-02T14:00:00.000Z',
+                    entryId: encodeReadingEntryId({
+                        createdAt: '2026-07-02T14:00:00.000Z',
+                        readingId: 'local-single_card-0'
+                    }),
                     metadata: {
                         composerMode: 'disabled',
                         itemCount: 1,
@@ -649,5 +658,129 @@ describe('createListReadingsHandler', () => {
             'private-question-user-a'
         );
         expect(next).not.toHaveBeenCalled();
+    });
+});
+
+describe('createGetReadingHandler', () => {
+    const savedRecord: ReadingHistoryRecord = {
+        createdAt: '2026-07-02T14:00:00.000Z',
+        entityType: 'reading',
+        generatedReading,
+        generationMetadata: {
+            composerMode: 'disabled',
+            itemCount: 1,
+            mode: 'local',
+            modelId: 'local-test-variant-1'
+        },
+        pk: 'USER#user-sub-123',
+        question: 'What should I notice today?',
+        readingId: 'local-single_card-0',
+        readingResponse: mapGeneratedReadingResponse(requestBody, generatedReading),
+        request: requestBody,
+        schemaVersion: 1,
+        sk: 'READING#2026-07-02T14:00:00.000Z#local-single_card-0',
+        spread: 'single_card',
+        updatedAt: '2026-07-02T14:00:00.000Z',
+        userId: 'user-sub-123'
+    };
+    const entryId = encodeReadingEntryId({
+        createdAt: '2026-07-02T14:00:00.000Z',
+        readingId: 'local-single_card-0'
+    });
+    const getRequest = (id: string) =>
+        ({
+            method: 'GET',
+            originalUrl: `/readings/${id}`,
+            params: { entryId: id },
+            query: {}
+        }) as never;
+
+    it('returns the stored reading verbatim for the authenticated user', async () => {
+        const store = createStore();
+        vi.mocked(store.getSuccessfulReadingByUser).mockResolvedValue(savedRecord);
+        const response = createResponse();
+        const next = vi.fn();
+
+        await createGetReadingHandler({ readingHistoryStore: store })(
+            getRequest(entryId),
+            response as never,
+            next
+        );
+
+        expect(store.getSuccessfulReadingByUser).toHaveBeenCalledWith({
+            createdAt: '2026-07-02T14:00:00.000Z',
+            readingId: 'local-single_card-0',
+            userId: 'user-sub-123'
+        });
+        expect(response.status).toHaveBeenCalledWith(200);
+        expect(response.json).toHaveBeenCalledWith({
+            createdAt: '2026-07-02T14:00:00.000Z',
+            entryId,
+            question: 'What should I notice today?',
+            reading: savedRecord.readingResponse
+        });
+        expect(next).not.toHaveBeenCalled();
+    });
+
+    it('scopes the lookup to the caller and hides other users readings', async () => {
+        const store = createStore();
+        vi.mocked(store.getSuccessfulReadingByUser).mockResolvedValue(undefined);
+        const response = createResponseForUser('other-user');
+        const next = vi.fn();
+
+        await createGetReadingHandler({ readingHistoryStore: store })(
+            getRequest(entryId),
+            response as never,
+            next
+        );
+
+        expect(store.getSuccessfulReadingByUser).toHaveBeenCalledWith({
+            createdAt: '2026-07-02T14:00:00.000Z',
+            readingId: 'local-single_card-0',
+            userId: 'other-user'
+        });
+        expect(next).toHaveBeenCalledWith(expect.any(ReadingNotFoundError));
+        expect(response.json).not.toHaveBeenCalled();
+    });
+
+    it('rejects malformed entry ids without touching the store', async () => {
+        const store = createStore();
+        const response = createResponse();
+        const next = vi.fn();
+
+        await createGetReadingHandler({ readingHistoryStore: store })(
+            getRequest('***'),
+            response as never,
+            next
+        );
+
+        expect(store.getSuccessfulReadingByUser).not.toHaveBeenCalled();
+        expect(next).toHaveBeenCalledWith(expect.any(ReadingNotFoundError));
+    });
+
+    it('requires authentication', async () => {
+        const store = createStore();
+        const response = createResponse();
+        (response.locals as { authenticatedUser?: AuthenticatedUser }).authenticatedUser =
+            undefined;
+        const next = vi.fn();
+
+        await createGetReadingHandler({ readingHistoryStore: store })(
+            getRequest(entryId),
+            response as never,
+            next
+        );
+
+        expect(store.getSuccessfulReadingByUser).not.toHaveBeenCalled();
+        expect(next).toHaveBeenCalledWith(expect.any(UnauthorizedError));
+    });
+
+    it('treats a missing store as not found', async () => {
+        const response = createResponse();
+        const next = vi.fn();
+
+        await createGetReadingHandler()(getRequest(entryId), response as never, next);
+
+        expect(next).toHaveBeenCalledWith(expect.any(ReadingNotFoundError));
     });
 });

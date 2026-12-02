@@ -36,11 +36,19 @@ export type ReadingResponse = {
 
 export type ReadingHistoryItem = {
     createdAt: string;
+    entryId: string;
     metadata: ReadingResponse['metadata'];
     question?: string;
     readingId: string;
     spread: string;
     summary: string;
+};
+
+export type ReadingDetailResponse = {
+    createdAt: string;
+    entryId: string;
+    question?: string;
+    reading: ReadingResponse;
 };
 
 export type ReadingHistoryResponse = {

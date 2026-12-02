@@ -13,6 +13,7 @@ const historyResponse: ReadingHistoryResponse = {
     readings: [
         {
             createdAt: '2026-07-02T14:00:00.000Z',
+            entryId: 'MjAyNi0wNy0wMlQxNDowMDowMC4wMDBaI2xvY2FsLXNpbmdsZV9jYXJkLTA',
             metadata: {
                 itemCount: 1,
                 mode: 'local',
