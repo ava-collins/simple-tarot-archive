@@ -1,3 +1,10 @@
+# [@simpletarot/hooks-v2.3.0](https://github.com/ava-collins/simple-tarot/compare/@simpletarot/hooks-v2.2.0...@simpletarot/hooks-v2.3.0) (2026-12-02)
+
+
+### Features
+
+* **api|hooks|ui|tarot:** reopen a saved reading from history ([#66](https://github.com/ava-collins/simple-tarot/issues/66)) ([9a24d5c](https://github.com/ava-collins/simple-tarot/commit/9a24d5c048e5953d7f3f6dcad26a2c4db256663d))
+
 # [@simpletarot/hooks-v2.2.0](https://github.com/ava-collins/simple-tarot/compare/@simpletarot/hooks-v2.1.1...@simpletarot/hooks-v2.2.0) (2026-07-21)
 
 
