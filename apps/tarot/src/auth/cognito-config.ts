@@ -1,12 +1,3 @@
-type CognitoEnvKey =
-  | 'EXPO_PUBLIC_AWS_REGION'
-  | 'EXPO_PUBLIC_COGNITO_USER_POOL_ID'
-  | 'EXPO_PUBLIC_COGNITO_CLIENT_ID'
-  | 'EXPO_PUBLIC_COGNITO_DOMAIN'
-  | 'EXPO_PUBLIC_COGNITO_ISSUER'
-  | 'EXPO_PUBLIC_COGNITO_REDIRECT_PATH'
-  | 'EXPO_PUBLIC_COGNITO_LOGOUT_PATH';
-
 export type CognitoConfig = {
   awsRegion: string;
   userPoolId: string;
@@ -17,24 +8,26 @@ export type CognitoConfig = {
   logoutPath: string;
 };
 
-function readRequiredEnv(key: CognitoEnvKey) {
-  const value = process.env[key]?.trim();
+// Each EXPO_PUBLIC_* value must be read with dot notation so Expo inlines it into the
+// app bundle; a computed (bracket) env read is undefined in a store build.
+function requireValue(key: string, value: string | undefined) {
+  const trimmed = value?.trim();
 
-  if (!value) {
+  if (!trimmed) {
     throw new Error(`Missing required Expo public Cognito config: ${key}`);
   }
 
-  return value;
+  return trimmed;
 }
 
 export function getCognitoConfig(): CognitoConfig {
   return {
-    awsRegion: readRequiredEnv('EXPO_PUBLIC_AWS_REGION'),
-    userPoolId: readRequiredEnv('EXPO_PUBLIC_COGNITO_USER_POOL_ID'),
-    clientId: readRequiredEnv('EXPO_PUBLIC_COGNITO_CLIENT_ID'),
-    domain: readRequiredEnv('EXPO_PUBLIC_COGNITO_DOMAIN').replace(/^https?:\/\//, ''),
-    issuer: readRequiredEnv('EXPO_PUBLIC_COGNITO_ISSUER'),
-    redirectPath: readRequiredEnv('EXPO_PUBLIC_COGNITO_REDIRECT_PATH'),
-    logoutPath: readRequiredEnv('EXPO_PUBLIC_COGNITO_LOGOUT_PATH')
+    awsRegion: requireValue('EXPO_PUBLIC_AWS_REGION', process.env.EXPO_PUBLIC_AWS_REGION),
+    userPoolId: requireValue('EXPO_PUBLIC_COGNITO_USER_POOL_ID', process.env.EXPO_PUBLIC_COGNITO_USER_POOL_ID),
+    clientId: requireValue('EXPO_PUBLIC_COGNITO_CLIENT_ID', process.env.EXPO_PUBLIC_COGNITO_CLIENT_ID),
+    domain: requireValue('EXPO_PUBLIC_COGNITO_DOMAIN', process.env.EXPO_PUBLIC_COGNITO_DOMAIN).replace(/^https?:\/\//, ''),
+    issuer: requireValue('EXPO_PUBLIC_COGNITO_ISSUER', process.env.EXPO_PUBLIC_COGNITO_ISSUER),
+    redirectPath: requireValue('EXPO_PUBLIC_COGNITO_REDIRECT_PATH', process.env.EXPO_PUBLIC_COGNITO_REDIRECT_PATH),
+    logoutPath: requireValue('EXPO_PUBLIC_COGNITO_LOGOUT_PATH', process.env.EXPO_PUBLIC_COGNITO_LOGOUT_PATH)
   };
 }

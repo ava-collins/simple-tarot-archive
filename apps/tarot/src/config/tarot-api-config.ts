@@ -5,17 +5,19 @@ import {
     type TarotApiConfig
 } from '@simpletarot/hooks/server';
 
-const readRequiredEnv = (key: typeof TAROT_API_ENV_KEYS.apiUrl) => {
-    const value = process.env[key]?.trim();
+// Read with dot notation so Expo inlines the value into the app bundle; a computed
+// (bracket) env read is undefined in a store build.
+const getApiBaseUrl = () => {
+    const value = process.env.EXPO_PUBLIC_TAROT_API_URL?.trim();
 
     if (!value) {
-        throw new Error(`Missing required Expo public API config: ${key}`);
+        throw new Error(
+            `Missing required Expo public API config: ${TAROT_API_ENV_KEYS.apiUrl}`
+        );
     }
 
-    return value;
+    return trimTrailingSlashes(value);
 };
-
-const getApiBaseUrl = () => trimTrailingSlashes(readRequiredEnv(TAROT_API_ENV_KEYS.apiUrl));
 
 export function getTarotApiConfig(): TarotApiConfig {
     return {

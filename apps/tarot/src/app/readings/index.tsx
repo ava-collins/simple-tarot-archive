@@ -3,7 +3,7 @@ import { ReadingHistoryScreen } from '@simpletarot/ui';
 import { useRouter, type Href } from 'expo-router';
 
 import { useAuth } from '@/auth/use-auth';
-import { listReadingsOnServer } from '@/readings/server-actions';
+import { listReadings } from '@/readings/reading-api';
 
 const formatCreatedAt = (value: string) =>
     new Intl.DateTimeFormat(undefined, {
@@ -19,7 +19,7 @@ export default function ReadingHistoryRoute() {
         createOneCardReading: async () => {
             throw new Error('Reading generation is not available on this screen.');
         },
-        listReadings: listReadingsOnServer
+        listReadings
     });
 
     return (

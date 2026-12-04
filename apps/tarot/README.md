@@ -27,7 +27,9 @@ The full mapping is documented in
 [Cognito -> Expo Config Contract](../../docs/cognito_expo_config_contract.md).
 
 For preview and testing builds, create the same `EXPO_PUBLIC_*` values in the
-appropriate EAS environment.
+appropriate EAS environment. TestFlight builds and the hosted Server Functions
+read the `preview` environment, which holds the dev stack's values; see
+[TestFlight Builds](#testflight-builds).
 
 ## Authentication
 
@@ -142,6 +144,22 @@ yarn workspace tarot lint
 yarn workspace tarot test
 yarn workspace tarot build-types
 ```
+
+## TestFlight Builds
+
+TestFlight builds need the Server Functions deployed, because a standalone build
+has no Metro dev server. Run these from `apps/tarot`:
+
+```sh
+yarn eas env:push --environment preview --path .env.local   # dev stack values, when they change
+yarn deploy:server:testflight                                 # export web + ios, deploy to EAS Hosting
+yarn eas build -p ios --profile testflight --auto-submit
+```
+
+Redeploy the server before every build that changes a server-action module: the
+app calls actions by IDs that must match the deployed server. The app finds the
+server through `extra.router.origin` in `app.json`. See
+[Native deployment](../../docs/server-functions-architecture.md#native-deployment).
 
 ## Validation
 
