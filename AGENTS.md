@@ -43,6 +43,13 @@ copy it before running locally. Real env files stay out of git.
 
 ### Commits
 
+Never commit before the maintainer has manually reviewed the change. Leave work
+uncommitted, describe what changed and how to check it, and create a commit only
+when the maintainer asks for one after that review. This covers every workspace,
+every branch, and amend, rebase, and squash commits as well as new ones. For
+Claude Code, `.claude/hooks/confirm-git-commit.sh` enforces it: every
+commit-creating git command asks first.
+
 Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`), enforced by commitlint.
 semantic-release derives each workspace's version from them; the
 `simple-tarot-semantic-release` skill covers the details.
@@ -114,7 +121,7 @@ Repository Orientation, never into this repository.
 - Divide implementation plans into small, coherent major checkpoints. Within one checkpoint, run test-writing, test-running, and implementation straight through.
 - Within every checkpoint, specify exact files, interfaces, tests, implementation steps, and automated verification commands.
 - After automated verification, leave the checkpoint changes uncommitted and end with concrete manual-verification instructions and an explicit stop.
-- The user validates the checkpoint and commits its files; create the commit only when the user asks for it.
+- The user validates the checkpoint and commits its files, following the review-before-commit rule under [Commits](#commits).
 - Begin the next checkpoint only after the user confirms validation and the commit and authorizes continuation.
 
 ### Documentation
