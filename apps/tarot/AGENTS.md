@@ -6,9 +6,8 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v58.0.0/ before 
 
 - `src/app/_layout.tsx` wraps the app in `AuthProvider` (`src/auth/auth-context`), which runs
   the Cognito OAuth flow through `expo-auth-session` and `expo-web-browser`.
-- Readings and avatars run as Expo Server Functions. Auth, SecureStore, navigation, form state,
-  and avatar display/randomization stay client-side. Contract:
-  `docs/server-functions-architecture.md`.
+- Readings and avatars call the REST API from the device through `src/readings/reading-api.ts`
+  and `src/avatars/avatar-api.ts`; there is no app server. Contract: `docs/mobile-data-access.md`.
 
 ## Native project
 
@@ -18,6 +17,16 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v58.0.0/ before 
   code imports it.
 - The root `Stack` gets its first screen from `src/app/index.tsx` redirecting to `/account`. Leave
   `unstable_settings` unset: an `anchor` stacks a second Account screen underneath.
+
+## Native builds
+
+- Read `EXPO_PUBLIC_*` values only as `process.env.EXPO_PUBLIC_X`. A variable key
+  (`process.env[key]`) is not inlined and is empty in a store build; `src/config/env-access.test.ts`
+  fails on it.
+- Before a store build, run `yarn check:release-env:local`: it exports a production iOS bundle and
+  fails if a value is missing from it.
+- `@simpletarot/hooks` and `@simpletarot/cards` resolve to git-ignored `dist/`; on EAS the
+  `eas-build-post-install` script builds them. Keep that script when editing `package.json`.
 
 ## Upgrading the Expo SDK
 

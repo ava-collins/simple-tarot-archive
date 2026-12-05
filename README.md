@@ -86,7 +86,7 @@ messages.
 
 |                                          |                                                                           |
 | ---------------------------------------- | ------------------------------------------------------------------------- |
-| [Tarot App](./apps/tarot/README.md)      | Expo SDK 58 app — routes, auth/session, navigation, Server Functions      |
+| [Tarot App](./apps/tarot/README.md)      | Expo SDK 58 app — routes, auth/session, navigation, device API calls     |
 | [REST API](./apps/api/README.md)         | Reading generation — endpoints, auth modes, Bedrock config, avatar images |
 | [Infrastructure](./apps/infra/README.md) | CDK stacks — explicit dev/prod selection and distinct resources           |
 
@@ -100,7 +100,7 @@ messages.
 
 ### Architecture
 
--   [Server Functions Architecture](./docs/server-functions-architecture.md) — package boundaries for Expo Server Function wrappers, shared reading/avatar clients and hooks, UI screens, the `avatarSlot` pattern, and the status of remaining legacy modules; linked from [Tarot App](./apps/tarot/README.md#server-functions), [REST API](./apps/api/README.md#endpoints), and [Infrastructure](./apps/infra/README.md#expo-contract)
+-   [Mobile Data Access](./docs/mobile-data-access.md) — how the app calls the REST API from the device: package boundaries for the API modules, shared reading/avatar clients and hooks, UI screens, the `EXPO_PUBLIC_*` inlining rule and its checks, the `avatarSlot` pattern, legacy modules, and why Expo Server Functions and EAS Update are not used; linked from [Tarot App](./apps/tarot/README.md#data-access), [REST API](./apps/api/README.md#endpoints), and [Infrastructure](./apps/infra/README.md#expo-contract)
 -   [Bedrock Platform Decisions](./docs/bedrock_platform_decisions.md) — why this region, generation model, embedding model, vector store, and chunking configuration; the IAM and CloudFormation constraints found while deploying them; and the superseded decisions older documents still describe
 -   [Bedrock RAG API Integration](./docs/bedrock_rag_api_integration.md) — current end-to-end flow from mobile request through shared deterministic execution, explicit Knowledge Base retrieval, bounded evidence, Converse generation, development-only evaluation, and CloudFormation wiring
 -   [Deterministic Composer Runtime](./docs/deterministic-composer-runtime.md) — implemented opaque active-bundle loading, deterministic card and relationship composition, evidence precedence, active-version filtering, safe metadata, development rollout, and rollback
@@ -111,6 +111,7 @@ messages.
 
 ### Operations
 
+-   [TestFlight Builds](./apps/tarot/README.md#testflight-builds) — push the dev stack's values to the EAS `preview` environment, check they are inlined, then build and submit the iOS app with the `testflight` profile
 -   [Bedrock Corpus Operations](./docs/bedrock_corpus_operations.md) — public infrastructure boundary for the development selective data source; private activation and completed ingestion are prerequisites for useful [REST API](./apps/api/README.md#bedrock-mode) retrieval in `BEDROCK_RUNTIME_MODE=bedrock`
 -   [Infrastructure Operations](./apps/infra/README.md#commands) — explicit CDK dev/prod environment selection, deployment, validation, and rollback
 

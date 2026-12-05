@@ -8642,15 +8642,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"acorn-loose@npm:^8.3.0":
-  version: 8.5.2
-  resolution: "acorn-loose@npm:8.5.2"
-  dependencies:
-    acorn: "npm:^8.15.0"
-  checksum: 10c0/169a85ad2df888586fe6eda2af9ff8fbcca7174ce83d00632cea5fffa73476218012af91be0cd6b68e4df6183baffa463506fd2ab54800903378140e679302fd
-  languageName: node
-  linkType: hard
-
 "acorn-walk@npm:^8.1.1":
   version: 8.3.5
   resolution: "acorn-walk@npm:8.3.5"
@@ -17731,7 +17722,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"neo-async@npm:^2.6.1, neo-async@npm:^2.6.2":
+"neo-async@npm:^2.6.2":
   version: 2.6.2
   resolution: "neo-async@npm:2.6.2"
   checksum: 10c0/c2f5a604a54a8ec5438a342e1f356dff4bc33ccccdb6dc668d94fe8e5eccfc9d2c2eea6064b0967a767ba63b33763f51ccf2cd2441b461a7322656c1f06b3f5d
@@ -20267,21 +20258,6 @@ react-native-reanimated-monorepo@react-native-reanimated/plugin:
   languageName: node
   linkType: hard
 
-"react-server-dom-webpack@npm:19.3.0":
-  version: 19.3.0
-  resolution: "react-server-dom-webpack@npm:19.3.0"
-  dependencies:
-    acorn-loose: "npm:^8.3.0"
-    neo-async: "npm:^2.6.1"
-    webpack-sources: "npm:^3.2.0"
-  peerDependencies:
-    react: ^19.3.0
-    react-dom: ^19.3.0
-    webpack: ^5.59.0
-  checksum: 10c0/15c2711ce085f05fd4eeef976341927d900e2d35011629fb382c66f6e6324945affd2fcffd82782de32f0fb75341848912fdcf08dc3ac407c13d45ca5b7c788a
-  languageName: node
-  linkType: hard
-
 "react-test-renderer@npm:19.3.0":
   version: 19.3.0
   resolution: "react-test-renderer@npm:19.3.0"
@@ -22308,9 +22284,7 @@ react-native-reanimated-monorepo@react-native-reanimated/plugin:
     react-native-vector-icons: "npm:^10.3.0"
     react-native-web: "npm:^0.21.4"
     react-native-worklets: "npm:0.13.0"
-    react-server-dom-webpack: "npm:19.3.0"
     react-test-renderer: "npm:19.3.0"
-    server-only: "npm:^0.0.1"
     typescript: "npm:~6.0.3"
     vitest: "npm:^3.2.4"
     webpack: "npm:^5.108.4"
@@ -23822,7 +23796,7 @@ react-native-reanimated-monorepo@react-native-reanimated/plugin:
   languageName: node
   linkType: hard
 
-"webpack-sources@npm:^3.2.0, webpack-sources@npm:^3.5.0":
+"webpack-sources@npm:^3.5.0":
   version: 3.5.1
   resolution: "webpack-sources@npm:3.5.1"
   checksum: 10c0/9463e6895ea0e40b243936ab338d410bec04aff3a43f0cde8cc916a16effece071990ded93c8cad2a73bd7c9b8c293fc27130e440d55df613ea20284de657dd8

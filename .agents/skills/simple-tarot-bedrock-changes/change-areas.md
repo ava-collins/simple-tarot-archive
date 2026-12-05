@@ -77,7 +77,7 @@ them.
 
 ## Mobile history
 
-- **Read:** `apps/tarot/README.md`, `docs/server-functions-architecture.md`.
+- **Read:** `apps/tarot/README.md`, `docs/mobile-data-access.md`.
 - **Edit:** `packages/hooks/src/constants/tarot-api.ts`,
   `apps/tarot/src/config/tarot-api-config.ts`, `apps/tarot/src/readings/use-reading-history.ts`,
   `apps/tarot/src/app/readings/*`.

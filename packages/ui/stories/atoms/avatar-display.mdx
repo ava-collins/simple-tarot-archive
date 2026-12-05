@@ -11,7 +11,7 @@ Pure presentational avatar atom for rendering an image URI with optional press a
 
 -   Accepts an `imageUri` and passes it to the RNEUI avatar image source.
 -   Does not fetch, persist, randomize, or read app environment values.
--   Supports the shared avatar border and sizing used by legacy REST and RSC-backed avatar paths.
+-   Supports the shared avatar border and sizing used by the app-injected avatar (`avatarSlot`) and the legacy REST fallback.
 
 <Canvas of={AvatarDisplayStories.DefaultAvatarImage} />
 
