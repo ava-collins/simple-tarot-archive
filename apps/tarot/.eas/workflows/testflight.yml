@@ -1,0 +1,44 @@
+# Builds the iOS app with the `testflight` profile and sends it to TestFlight.
+# Started by hand only: `yarn eas workflow:run .eas/workflows/testflight.yml` from apps/tarot.
+# Procedure and runbook: apps/tarot/README.md#testflight-builds
+name: TestFlight
+
+on:
+  workflow_dispatch: {}
+
+defaults:
+  tools:
+    # Yarn 4 comes from the root packageManager field through corepack.
+    corepack: true
+
+jobs:
+  checks:
+    name: Lint, types, tests, release env
+    # Custom jobs default to `production`; the testflight build profile reads `preview`.
+    environment: preview
+    steps:
+      - uses: eas/checkout
+      - uses: eas/install_node_modules
+      # @simpletarot/hooks and @simpletarot/cards resolve to git-ignored dist/.
+      - run: yarn workspace tarot build:workspace-deps
+      # --top-level (-T) runs the root workspace's scripts from any folder.
+      - run: yarn run -T build
+      - run: yarn run -T test
+      - run: yarn workspace tarot check:release-env
+
+  build_ios:
+    name: Build iOS (testflight)
+    needs: [checks]
+    type: build
+    params:
+      platform: ios
+      profile: testflight
+
+  testflight:
+    name: Submit to TestFlight
+    needs: [build_ios]
+    type: testflight
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: testflight
+      changelog: Manual TestFlight build ${{ needs.build_ios.outputs.app_build_version }}
