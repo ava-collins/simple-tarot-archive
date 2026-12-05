@@ -1,9 +1,7 @@
-'use client';
-
 import { useRscAvatarImage } from '@simpletarot/hooks/client';
 import { AvatarDisplay } from '@simpletarot/ui';
 
-import { listAvatarThumbnailsOnServer } from './server-actions';
+import { listAvatarThumbnails } from './avatar-api';
 
 type RscAvatarImageProps = {
     accessToken: string | null | undefined;
@@ -18,7 +16,7 @@ export function RscAvatarImage({
 }: RscAvatarImageProps) {
     const { avatarImage, getNewAvatarImage, saveAvatarImage } = useRscAvatarImage({
         accessToken,
-        listAvatarThumbnails: listAvatarThumbnailsOnServer,
+        listAvatarThumbnails: listAvatarThumbnails,
         saved
     });
 

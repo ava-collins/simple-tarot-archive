@@ -333,10 +333,9 @@ Sync prod outputs only into the production EAS environment.
 Use `apps/tarot/.env.local.example` as the local template. The real
 `.env.local` file is ignored by git.
 
-The Expo RSC pilot still consumes the existing `ApiUrl` through Server
-Functions rather than replacing the API Gateway/Lambda deployment. See
-[Server Functions Architecture](../../docs/server-functions-architecture.md)
-for the current boundary and release limitations.
+The Expo app calls the `ApiUrl` directly from the device. `EXPO_PUBLIC_*`
+values are inlined at build time, so a changed output needs a new app build. See
+[Mobile Data Access](../../docs/mobile-data-access.md).
 
 ## Commands
 

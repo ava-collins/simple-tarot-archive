@@ -27,7 +27,10 @@ The full mapping is documented in
 [Cognito -> Expo Config Contract](../../docs/cognito_expo_config_contract.md).
 
 For preview and testing builds, create the same `EXPO_PUBLIC_*` values in the
-appropriate EAS environment.
+appropriate EAS environment. TestFlight builds read the `preview` environment,
+which holds the dev stack's values; see [TestFlight Builds](#testflight-builds).
+Values are inlined into the bundle at build time, so changing one needs a new
+build.
 
 ## Authentication
 
@@ -65,22 +68,23 @@ API stage path such as `/dev`.
 
 `apps/tarot/src/config/tarot-api-config.ts` reads this value and passes it to
 the shared clients from `@simpletarot/hooks/server`. The app sends the Cognito
-access token in the `Authorization` header for reading requests and RSC-backed
-avatar discovery.
+access token in the `Authorization` header for reading requests and avatar
+discovery. Read every `EXPO_PUBLIC_*` value with dot notation
+(`process.env.EXPO_PUBLIC_X`): Expo inlines only reads whose key it can see at
+build time.
 
-## Server Functions
+## Data Access
 
-Readings and avatar thumbnail discovery use Expo Server Functions while auth,
-SecureStore, navigation, and app route composition stay in the Expo app. The
-routes consume full mobile screens from `@simpletarot/ui`; Server Functions wrap
-the shared clients and request builders from `@simpletarot/hooks/server`; client
-adapters use React hooks from `@simpletarot/hooks/client`.
+Readings and avatar thumbnail discovery call the REST API directly from the
+device. `src/readings/reading-api.ts` and `src/avatars/avatar-api.ts` bind the
+configured base URL and the user's access token to the shared clients from
+`@simpletarot/hooks/server`; routes pass those functions into React hooks from
+`@simpletarot/hooks/client` and render full mobile screens from
+`@simpletarot/ui`. There is no app server.
 
-Route-level React Server Components are not enabled — these two flows are the
-only server-side surface, and every route file remains a client component. See
-[Server Functions Architecture](../../docs/server-functions-architecture.md)
-for the ownership split, the `avatarSlot` pattern, and the status of the
-remaining legacy modules.
+See [Mobile Data Access](../../docs/mobile-data-access.md) for the ownership
+split, the env-inlining checks, the `avatarSlot` pattern, the remaining legacy
+modules, and why Server Functions were removed.
 
 ## Reading Flows
 
@@ -125,7 +129,7 @@ The reading flows call:
 Failed generation attempts are persisted by the API for support/admin use but
 are not shown in the mobile history screen.
 
-Reading routes should stay thin: gather auth/navigation/server action
+Reading routes should stay thin: gather auth/navigation/API-module
 callbacks, then pass typed props to the screen components from
 `@simpletarot/ui`.
 
@@ -143,6 +147,28 @@ yarn workspace tarot test
 yarn workspace tarot build-types
 ```
 
+## TestFlight Builds
+
+A TestFlight build is one EAS build with the `testflight` profile (store-signed, reading the EAS
+`preview` environment), submitted with the `testflight` submit profile. The usual release is the
+manually started workflow; run these from `apps/tarot`:
+
+```sh
+yarn eas env:push --environment preview --path .env.local   # dev stack values, when they change
+yarn check:release-env:local                                  # values are inlined in a production bundle
+yarn eas workflow:run .eas/workflows/testflight.yml           # checks → build_ios → submit_ios
+```
+
+Without the workflow: `yarn eas build -p ios --profile testflight --auto-submit`.
+
+On EAS, `eas-build-post-install` runs `build:workspace-deps`, which builds
+`@simpletarot/cards` and `@simpletarot/hooks` into their git-ignored `dist/`
+folders before the bundle is made. See
+[Mobile Data Access](../../docs/mobile-data-access.md#public-configuration).
+
+Preconditions, the done check, the runbook and rollback:
+[TestFlight Release Operations](../../docs/testflight_release_operations.md).
+
 ## Validation
 
 ```sh
@@ -152,8 +178,9 @@ yarn lint
 ```
 
 Tests cover the API config reader, the Cognito config and password-auth
-clients, token storage, the readings and avatars server actions, and the
-reading-history hook. There is no UI snapshot suite here — presentation is
+clients, token storage, the readings and avatars API modules, and the
+`EXPO_PUBLIC_*` read rule (`src/config/env-access.test.ts`); `scripts/` holds the
+release env check and its tests. There is no UI snapshot suite here — presentation is
 covered by Storybook in `packages/ui`.
 
 ## Notes

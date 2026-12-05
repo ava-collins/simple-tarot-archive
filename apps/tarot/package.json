@@ -38,9 +38,7 @@
         "react-native-svg": "15.16.0",
         "react-native-vector-icons": "^10.3.0",
         "react-native-web": "^0.21.4",
-        "react-native-worklets": "0.13.0",
-        "react-server-dom-webpack": "19.3.0",
-        "server-only": "^0.0.1"
+        "react-native-worklets": "0.13.0"
     },
     "devDependencies": {
         "@babel/core": "^7.29.7",
@@ -48,7 +46,7 @@
         "@testing-library/jest-native": "^5.4.3",
         "@testing-library/react-native": "^13.2.0",
         "@types/react": "~19.3.3",
-        "eas-cli": "^21.1.0",
+        "eas-cli": "^28.1.1",
         "eslint": "^9.28.0",
         "react-test-renderer": "19.3.0",
         "typescript": "~6.0.3",
@@ -59,6 +57,10 @@
         "eas-build-pre-install": "corepack enable",
         "start": "expo start",
         "build-types": "tsc --noEmit -p tsconfig.typecheck.json",
+        "check:release-env": "node scripts/check-release-env.mjs",
+        "check:release-env:local": "node --env-file=.env.local scripts/check-release-env.mjs",
+        "build:workspace-deps": "yarn workspace @simpletarot/cards build-types && yarn workspace @simpletarot/hooks build-types",
+        "eas-build-post-install": "yarn build:workspace-deps",
         "reset-project": "node ./scripts/reset-project.js",
         "android": "expo run:android",
         "ios:go": "expo start --ios",

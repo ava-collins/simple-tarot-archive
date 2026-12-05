@@ -13,14 +13,13 @@ vi.mock('@/config/tarot-api-config', () => ({
         baseUrl: 'https://api.example.com'
     }))
 }));
-vi.mock('server-only', () => ({}));
 
 import { createAvatarApiClient } from '@simpletarot/hooks/server';
-import { listAvatarThumbnailsOnServer } from './server-actions';
+import * as avatarApi from './avatar-api';
 
 const createClientMock = vi.mocked(createAvatarApiClient);
 
-describe('avatar server actions', () => {
+describe('avatar API', () => {
     beforeEach(() => {
         createClientMock.mockReset();
     });
@@ -34,12 +33,22 @@ describe('avatar server actions', () => {
             listAvatarThumbnails
         });
 
-        await expect(listAvatarThumbnailsOnServer('access-token')).resolves.toEqual(response);
+        await expect(avatarApi.listAvatarThumbnails('access-token')).resolves.toEqual(response);
 
         expect(createClientMock).toHaveBeenCalledWith({
             accessToken: 'access-token',
             baseUrl: 'https://api.example.com'
         });
         expect(listAvatarThumbnails).toHaveBeenCalledOnce();
+    });
+
+    it('propagates client errors unchanged', async () => {
+        createClientMock.mockReturnValue({
+            listAvatarThumbnails: vi.fn().mockRejectedValue(new Error('Unauthorized'))
+        });
+
+        await expect(avatarApi.listAvatarThumbnails('expired-token')).rejects.toThrow(
+            'Unauthorized'
+        );
     });
 });

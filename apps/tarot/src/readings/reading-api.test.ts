@@ -13,18 +13,13 @@ vi.mock('@/config/tarot-api-config', () => ({
         baseUrl: 'https://api.example.com'
     }))
 }));
-vi.mock('server-only', () => ({}));
 
 import { createTarotApiClient } from '@simpletarot/hooks/server';
-import {
-    createOneCardReadingOnServer,
-    getReadingOnServer,
-    listReadingsOnServer
-} from './server-actions';
+import * as readingApi from './reading-api';
 
 const createClientMock = vi.mocked(createTarotApiClient);
 
-describe('reading server actions', () => {
+describe('reading API', () => {
     beforeEach(() => {
         createClientMock.mockReset();
     });
@@ -50,7 +45,7 @@ describe('reading server actions', () => {
         });
 
         await expect(
-            getReadingOnServer({ accessToken: 'access-token', entryId: 'e1' })
+            readingApi.getReading({ accessToken: 'access-token', entryId: 'e1' })
         ).resolves.toEqual(response);
         expect(createClientMock).toHaveBeenCalledWith({
             accessToken: 'access-token',
@@ -68,7 +63,7 @@ describe('reading server actions', () => {
             listReadings
         });
 
-        await expect(listReadingsOnServer('access-token')).resolves.toEqual(response);
+        await expect(readingApi.listReadings('access-token')).resolves.toEqual(response);
 
         expect(createClientMock).toHaveBeenCalledWith({
             accessToken: 'access-token',
@@ -94,7 +89,7 @@ describe('reading server actions', () => {
         });
 
         await expect(
-            createOneCardReadingOnServer({
+            readingApi.createOneCardReading({
                 accessToken: 'access-token',
                 question: '  What should I notice today?  '
             })
@@ -135,7 +130,7 @@ describe('reading server actions', () => {
             listReadings: vi.fn()
         });
 
-        await createOneCardReadingOnServer({
+        await readingApi.createOneCardReading({
             accessToken: 'access-token',
             question: '   '
         });
@@ -151,5 +146,15 @@ describe('reading server actions', () => {
                 }
             ]
         });
+    });
+
+    it('propagates client errors unchanged', async () => {
+        createClientMock.mockReturnValue({
+            createReading: vi.fn(),
+            getReading: vi.fn(),
+            listReadings: vi.fn().mockRejectedValue(new Error('Unauthorized'))
+        });
+
+        await expect(readingApi.listReadings('expired-token')).rejects.toThrow('Unauthorized');
     });
 });

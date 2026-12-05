@@ -4,17 +4,17 @@ import { useRouter, type Href } from 'expo-router';
 
 import { useAuth } from '@/auth/use-auth';
 import {
-    createOneCardReadingOnServer,
-    listReadingsOnServer
-} from '@/readings/server-actions';
+    createOneCardReading,
+    listReadings
+} from '@/readings/reading-api';
 
 export default function SingleCardReadingRoute() {
     const { isLoading, isSignedIn, tokens } = useAuth();
     const router = useRouter();
     const { createTestReading, error, isGenerating } = useRscReadingHistory({
         accessToken: tokens?.accessToken,
-        createOneCardReading: createOneCardReadingOnServer,
-        listReadings: listReadingsOnServer
+        createOneCardReading,
+        listReadings
     });
 
     const drawCard = async () => {

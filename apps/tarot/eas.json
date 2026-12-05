@@ -1,6 +1,6 @@
 {
   "cli": {
-    "version": ">= 21.1.0",
+    "version": ">= 28.1.1",
     "appVersionSource": "remote"
   },
   "build": {
@@ -25,9 +25,16 @@
     },
     "production": {
       "autoIncrement": true
+    },
+    "testflight": {
+      "extends": "production",
+      "environment": "preview"
     }
   },
   "submit": {
-    "production": {}
+    "production": {},
+    "testflight": {
+      "extends": "production"
+    }
   }
 }

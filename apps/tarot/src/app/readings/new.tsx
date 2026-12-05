@@ -4,9 +4,9 @@ import { useRouter, type Href } from 'expo-router';
 
 import { useAuth } from '@/auth/use-auth';
 import {
-    createOneCardReadingOnServer,
-    listReadingsOnServer
-} from '@/readings/server-actions';
+    createOneCardReading,
+    listReadings
+} from '@/readings/reading-api';
 
 export default function NewReadingRoute() {
     const { isLoading: isAuthLoading, isSignedIn, tokens } = useAuth();
@@ -18,8 +18,8 @@ export default function NewReadingRoute() {
         latestReading
     } = useRscReadingHistory({
         accessToken: tokens?.accessToken,
-        createOneCardReading: createOneCardReadingOnServer,
-        listReadings: listReadingsOnServer
+        createOneCardReading,
+        listReadings
     });
 
     const generateReading = async (question: string) => {

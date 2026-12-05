@@ -1,7 +1,3 @@
-'use server';
-
-import 'server-only';
-
 import {
     createOneCardReadingRequest,
     createTarotApiClient,
@@ -10,35 +6,34 @@ import {
     type ReadingHistoryResponse,
     type ReadingResponse
 } from '@simpletarot/hooks/server';
+
 import { getTarotApiConfig } from '@/config/tarot-api-config';
 
-const createServerClient = (accessToken: string) =>
+// Device-side reading calls: the app sends the signed-in user's access token straight to the
+// API Gateway HTTP API, which owns every authorization decision.
+const createClient = (accessToken: string) =>
     createTarotApiClient({
         ...getTarotApiConfig(),
         accessToken
     });
 
-export async function listReadingsOnServer(
-    accessToken: string
-): Promise<ReadingHistoryResponse> {
-    return createServerClient(accessToken).listReadings();
+export async function listReadings(accessToken: string): Promise<ReadingHistoryResponse> {
+    return createClient(accessToken).listReadings();
 }
 
-export async function getReadingOnServer({
+export async function getReading({
     accessToken,
     entryId
 }: {
     accessToken: string;
     entryId: string;
 }): Promise<ReadingDetailResponse> {
-    return createServerClient(accessToken).getReading(entryId);
+    return createClient(accessToken).getReading(entryId);
 }
 
-export async function createOneCardReadingOnServer({
+export async function createOneCardReading({
     accessToken,
     question
 }: CreateOneCardReadingInput): Promise<ReadingResponse> {
-    return createServerClient(accessToken).createReading(
-        createOneCardReadingRequest(question)
-    );
+    return createClient(accessToken).createReading(createOneCardReadingRequest(question));
 }

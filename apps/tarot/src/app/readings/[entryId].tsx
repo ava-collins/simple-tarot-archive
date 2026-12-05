@@ -7,7 +7,7 @@ import { SavedReadingScreen, type SavedReadingScreenProps } from '@simpletarot/u
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 
 import { useAuth } from '@/auth/use-auth';
-import { getReadingOnServer } from '@/readings/server-actions';
+import { getReading } from '@/readings/reading-api';
 
 const toScreenState = ({
     reading,
@@ -33,7 +33,7 @@ export default function SavedReadingRoute() {
     const detail = useReadingDetail({
         accessToken: tokens?.accessToken,
         entryId,
-        getReading: getReadingOnServer
+        getReading
     });
 
     return (

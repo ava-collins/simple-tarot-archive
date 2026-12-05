@@ -10,7 +10,7 @@ Displays a randomly selected tarot-themed avatar image fetched from the REST API
 ## Overview
 
 - Accepts an `apiBaseUrl` prop and calls `GET ${apiBaseUrl}/avatars` via `useAvatarImage` to load a pool of images.
-- Renders the selected image through `AvatarDisplay`, keeping the visual atom shared with RSC-backed avatars.
+- Renders the selected image through `AvatarDisplay`, keeping the visual atom shared with the avatar the app injects through `avatarSlot`.
 - Press on the image to cycle to a new random image from the loaded pool.
 - Long press is stubbed for a future save-to-profile feature.
 

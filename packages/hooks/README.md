@@ -27,18 +27,19 @@ The package has three entrypoints, and the split between them is its most import
 | `@simpletarot/hooks/server` | `server.ts` | Contracts, clients, request builders, resource factories, constants, validators — **no React** |
 | `@simpletarot/hooks/client` | `client.ts` | React hooks only, behind `'use client'` |
 
-**The root barrel and `./server` must never export a React hook.** They are imported by Expo
-Server Functions, which run in a server bundle where React client hooks are not available and
-where Metro's static analysis must not pull a client module into the server graph. Adding a hook
-export to `server.ts` — or to any module `server.ts` re-exports — breaks the server bundle in a
-way that surfaces as an obscure bundling error rather than a type error.
+**The root barrel and `./server` must never export a React hook.** They are the React-free
+surface: plain fetch clients, contracts and builders that any code can import, including the
+app's device-side API modules and non-React tests. The name `./server` is historical — it was
+first imported by Expo Server Functions, which the app no longer uses (see
+[Mobile Data Access](../../docs/mobile-data-access.md#decisions)); renaming it is planned
+follow-up work. Keep it free of React so it stays importable anywhere.
 
 `packages/hooks/entrypoints.test.ts` enforces this. It imports all three entrypoints and asserts
 both directions: that the server surface *has* the factories and *does not have* the hooks, and
 that the client surface has the hooks. If you add an export, extend that test.
 
-Consuming code follows the same rule: use `/server` in Server Functions, route loaders, and for
-shared types and constants; use `/client` for React hooks in client components.
+Consuming code follows the same rule: use `/server` for API clients, request builders, shared
+types and constants; use `/client` for React hooks.
 
 ## Contents
 
@@ -79,7 +80,7 @@ which is what keeps them usable in Storybook and in tests. `useAvatarImage` is t
 non-resource variant and fetches directly from a base URL without authentication.
 
 Every hook takes its I/O as injected functions — `listReadings`, `createOneCardReading`,
-`listAvatarThumbnails`. Nothing in this package imports a server action or reads an environment
+`listAvatarThumbnails`. Nothing in this package imports app code or reads an environment
 variable itself, which is what lets the same hook serve the app, Storybook, and tests unchanged.
 
 ## Known Contract Gaps
