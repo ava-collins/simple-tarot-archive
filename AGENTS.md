@@ -89,7 +89,7 @@ Repository Orientation, never into this repository.
 
 - Put reusable data fetching, resources, hooks, API clients, contracts, and non-visual orchestration in `packages/hooks`.
 - Keep `packages/ui` presentational: it renders the data, status, resources, and callbacks it receives through props. Network requests, server actions, environment variables, and app data fetching belong in `packages/hooks` or the app.
-- One bounded exception exists today: the `AvatarRollback` fallback inside `AccountScreen` fetches when no `avatarSlot` is injected, so Storybook can render the screen without a server. It is documented in `docs/server-functions-architecture.md`. It is a one-off: route every new UI data need through `packages/hooks`.
+- One bounded exception exists today: the `AvatarRollback` fallback inside `AccountScreen` fetches when no `avatarSlot` is injected, so Storybook can render the screen without a server. It is documented in `docs/mobile-data-access.md#the-avatarslot-pattern`. It is a one-off: route every new UI data need through `packages/hooks`.
 - Keep apps such as `apps/tarot` as thin platform composition layers. Logic a future web app would also need belongs in a shared package.
 
 ### UI Composition
