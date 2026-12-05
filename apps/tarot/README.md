@@ -149,19 +149,25 @@ yarn workspace tarot build-types
 
 ## TestFlight Builds
 
-A TestFlight build is one EAS build with the `testflight` profile (store-signed,
-reading the EAS `preview` environment). Run these from `apps/tarot`:
+A TestFlight build is one EAS build with the `testflight` profile (store-signed, reading the EAS
+`preview` environment), submitted with the `testflight` submit profile. The usual release is the
+manually started workflow; run these from `apps/tarot`:
 
 ```sh
 yarn eas env:push --environment preview --path .env.local   # dev stack values, when they change
 yarn check:release-env:local                                  # values are inlined in a production bundle
-yarn eas build -p ios --profile testflight --auto-submit
+yarn eas workflow:run .eas/workflows/testflight.yml           # checks → build_ios → submit_ios
 ```
+
+Without the workflow: `yarn eas build -p ios --profile testflight --auto-submit`.
 
 On EAS, `eas-build-post-install` runs `build:workspace-deps`, which builds
 `@simpletarot/cards` and `@simpletarot/hooks` into their git-ignored `dist/`
 folders before the bundle is made. See
 [Mobile Data Access](../../docs/mobile-data-access.md#public-configuration).
+
+Preconditions, the done check, the runbook and rollback:
+[TestFlight Release Operations](../../docs/testflight_release_operations.md).
 
 ## Validation
 

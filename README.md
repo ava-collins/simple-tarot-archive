@@ -111,7 +111,7 @@ messages.
 
 ### Operations
 
--   [TestFlight Builds](./apps/tarot/README.md#testflight-builds) — push the dev stack's values to the EAS `preview` environment, check they are inlined, then build and submit the iOS app with the `testflight` profile
+-   [TestFlight Release Operations](./docs/testflight_release_operations.md) — push the dev stack's values to the EAS `preview` environment, then run the manually started `testflight` workflow (checks, iOS build, TestFlight submit); runbook for build, signing and submit failures, and TestFlight rollback; commands in [Tarot App](./apps/tarot/README.md#testflight-builds)
 -   [Bedrock Corpus Operations](./docs/bedrock_corpus_operations.md) — public infrastructure boundary for the development selective data source; private activation and completed ingestion are prerequisites for useful [REST API](./apps/api/README.md#bedrock-mode) retrieval in `BEDROCK_RUNTIME_MODE=bedrock`
 -   [Infrastructure Operations](./apps/infra/README.md#commands) — explicit CDK dev/prod environment selection, deployment, validation, and rollback
 

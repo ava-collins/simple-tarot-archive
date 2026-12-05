@@ -1,6 +1,6 @@
 # Builds the iOS app with the `testflight` profile and sends it to TestFlight.
 # Started by hand only: `yarn eas workflow:run .eas/workflows/testflight.yml` from apps/tarot.
-# Procedure and runbook: apps/tarot/README.md#testflight-builds
+# Procedure, runbook and rollback: docs/testflight_release_operations.md
 name: TestFlight
 
 on:
