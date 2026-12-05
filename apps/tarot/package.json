@@ -46,7 +46,7 @@
         "@testing-library/jest-native": "^5.4.3",
         "@testing-library/react-native": "^13.2.0",
         "@types/react": "~19.3.3",
-        "eas-cli": "^21.1.0",
+        "eas-cli": "^28.1.1",
         "eslint": "^9.28.0",
         "react-test-renderer": "19.3.0",
         "typescript": "~6.0.3",
