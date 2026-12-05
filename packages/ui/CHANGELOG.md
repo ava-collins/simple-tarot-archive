@@ -1,3 +1,10 @@
+# [@simpletarot/ui-v2.7.0](https://github.com/ava-collins/simple-tarot/compare/@simpletarot/ui-v2.6.0...@simpletarot/ui-v2.7.0) (2026-12-05)
+
+
+### Features
+
+* **tarot:** call the API from the device and ship to TestFlight with EAS ([#69](https://github.com/ava-collins/simple-tarot/issues/69)) ([9d667ab](https://github.com/ava-collins/simple-tarot/commit/9d667abebfb6c90f1790ab2a141b549455e77c87))
+
 # [@simpletarot/ui-v2.6.0](https://github.com/ava-collins/simple-tarot/compare/@simpletarot/ui-v2.5.0...@simpletarot/ui-v2.6.0) (2026-12-02)
 
 
