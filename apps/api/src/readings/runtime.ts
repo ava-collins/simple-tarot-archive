@@ -1,8 +1,10 @@
 import { createConverseGenerator } from '../bedrock/converse-client';
+import { createDeterministicSingleCardGenerator } from '../bedrock/deterministic-single-card-generator';
 import { BedrockGenerationUnavailableError } from '../bedrock/errors';
 import { createExplicitRagReadingGenerator } from '../bedrock/explicit-rag-generator';
 import type { ExplicitRagReadingGenerator } from '../bedrock/explicit-rag-types';
 import { createKnowledgeBaseRetriever } from '../bedrock/knowledge-base-retriever';
+import { createIntentAnalyzer } from '../intent/intent-analyzer';
 import { createComposerBundleLoader } from '../composer/bundle-loader';
 import type { ComposerRuntime } from '../composer/runtime';
 import { createComposerRuntime } from '../composer/runtime';
@@ -55,9 +57,17 @@ const defaultFactories: ReadingRuntimeFactories = {
             throw new BedrockGenerationUnavailableError();
         }
 
+        // One Converse client serves both calls of the chain; the intent call differs only
+        // in its per-call inference config and deadline.
+        const converse = createConverseGenerator(config.bedrock);
+
         return createExplicitRagReadingGenerator({
-            converse: createConverseGenerator(config.bedrock),
-            retriever: createKnowledgeBaseRetriever(config.bedrock)
+            converse,
+            retriever: createKnowledgeBaseRetriever(config.bedrock),
+            singleCard: createDeterministicSingleCardGenerator({
+                analyzer: createIntentAnalyzer({ converse }),
+                converse
+            })
         });
     },
     createReadingHistoryStore: tableName =>

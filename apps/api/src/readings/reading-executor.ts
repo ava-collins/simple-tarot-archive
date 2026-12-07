@@ -16,6 +16,8 @@ export type ReadingGenerationExecution = {
     generated: GeneratedReading;
     /** Present only when the generator ran the intent chain and it succeeded. */
     intent?: IntentAnalysis;
+    /** Present only when the chain ran and did not produce an accepted analysis. */
+    intentFallback?: true;
     trace?: BedrockEvaluationTrace;
 };
 
@@ -30,6 +32,7 @@ export type ReadingExecution = {
     context?: ComposedReadingContext;
     generated: GeneratedReading;
     intent?: IntentAnalysis;
+    intentFallback?: true;
     reading: ReadingResponse;
     trace?: BedrockEvaluationTrace;
 };
@@ -98,7 +101,8 @@ export function createReadingExecutor({
                     request,
                     generation.generated,
                     composerMetadata,
-                    generation.intent
+                    generation.intent,
+                    generation.intentFallback
                 );
 
                 return {
@@ -108,6 +112,9 @@ export function createReadingExecutor({
                     ...(generation.intent === undefined
                         ? {}
                         : { intent: generation.intent }),
+                    ...(generation.intentFallback === undefined
+                        ? {}
+                        : { intentFallback: generation.intentFallback }),
                     reading,
                     ...(generation.trace === undefined
                         ? {}

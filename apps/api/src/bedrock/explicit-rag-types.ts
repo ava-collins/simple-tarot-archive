@@ -1,5 +1,6 @@
 import type { RetrievalFilter } from '@aws-sdk/client-bedrock-agent-runtime';
 import type { ComposedReadingContext } from '../composer/contracts';
+import type { IntentAnalysis } from '../intent/contracts';
 import type { GeneratedReading, ReadingRequest } from '../readings/contracts';
 import type {
     BedrockEvaluationTrace,
@@ -79,6 +80,10 @@ export type ExplicitRagGenerationInput = {
 export type ExplicitRagReadingGenerator = {
     generateReading(input: ExplicitRagGenerationInput): Promise<{
         generated: GeneratedReading;
+        /** Present only when an intent chain ran and its output was accepted. */
+        intent?: IntentAnalysis;
+        /** Present only when an intent chain ran and did not produce an accepted analysis. */
+        intentFallback?: true;
         trace: BedrockEvaluationTrace;
     }>;
 };

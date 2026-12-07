@@ -1,3 +1,4 @@
+import type { IntentAnalysis } from '../../intent/contracts';
 import {
     ComposerResponseMetadata,
     GeneratedReading,
@@ -22,6 +23,8 @@ export type SaveSuccessfulReadingInput = {
     createdAt: string;
     cognitoIssuer?: string;
     generatedReading: GeneratedReading;
+    /** The accepted analysis, when the chain produced one. Never written on a fallback. */
+    intentAnalysis?: IntentAnalysis;
     readingResponse: ReadingResponse;
     request: ReadingRequest;
     requestId?: string;
@@ -42,6 +45,11 @@ export type ReadingHistoryRecord = {
     entityType: 'reading';
     generatedReading: GeneratedReading;
     generationMetadata: GenerationMetadata;
+    /**
+     * Additive and optional, so schemaVersion stays 1 and no migration is needed: every
+     * record written before this field simply has none.
+     */
+    intentAnalysis?: IntentAnalysis;
     pk: string;
     question?: string;
     readingId: string;

@@ -159,6 +159,9 @@ export const createPostReadingHandler = ({
                 cognitoIssuer: cognitoIssuerFor(res),
                 createdAt,
                 generatedReading: execution.generated,
+                ...(execution.intent === undefined
+                    ? {}
+                    : { intentAnalysis: execution.intent }),
                 readingResponse: execution.reading,
                 request: validation.value,
                 requestId: res.locals.requestId,

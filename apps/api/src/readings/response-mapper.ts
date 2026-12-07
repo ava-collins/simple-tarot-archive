@@ -42,21 +42,34 @@ const facetsFrom = (
           })
         : [];
 
-const intentMetadataFor = (intent?: IntentAnalysis) =>
-    intent === undefined
-        ? {}
-        : {
-              // The analysed count, not the mapped one: a dropped facet is still a concern
-              // the querent raised, and the gap is what makes the drop measurable.
-              intentFacetCount: intent.facets.length,
-              intentMode: intent.mode
-          };
+/**
+ * `intentFallback` is told, not derived. This mapper also serves local mode and schema-1
+ * spreads, where a question can be present and no intent chain was ever attempted, so
+ * "a question but no analysis" does not mean the chain fell back. A fallback reports
+ * `intentMode: 'guidance'` because that is the shape the reading actually has, and carries
+ * no facet count because no analysis exists to count.
+ */
+const intentMetadataFor = (intent?: IntentAnalysis, intentFallback?: true) => {
+    if (intent !== undefined) {
+        return {
+            // The analysed count, not the mapped one: a dropped facet is still a concern
+            // the querent raised, and the gap is what makes the drop measurable.
+            intentFacetCount: intent.facets.length,
+            intentMode: intent.mode
+        };
+    }
+
+    return intentFallback === true
+        ? { intentFallback: true as const, intentMode: 'guidance' as const }
+        : {};
+};
 
 export function mapGeneratedReadingResponse(
     request: ReadingRequest,
     generated: GeneratedReading,
     composerMetadata: ComposerResponseMetadata = DISABLED_COMPOSER_METADATA,
-    intent?: IntentAnalysis
+    intent?: IntentAnalysis,
+    intentFallback?: true
 ): ReadingResponse {
     const lines = nonEmptyLines(generated.text);
     const [summary = '', ...positionLines] = lines;
@@ -87,7 +100,7 @@ export function mapGeneratedReadingResponse(
             itemCount: request.items.length,
             mode: generated.mode,
             ...(generated.modelId ? { modelId: generated.modelId } : {}),
-            ...intentMetadataFor(intent)
+            ...intentMetadataFor(intent, intentFallback)
         }
     };
 }

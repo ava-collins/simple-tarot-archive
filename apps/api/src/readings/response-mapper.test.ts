@@ -339,4 +339,20 @@ describe('mapGeneratedReadingResponse', () => {
         expect(withIntent.positions).toEqual(withoutIntent.positions);
         expect(withIntent.summary).toBe(withoutIntent.summary);
     });
+    it('reports a fallback as a guidance reading that was not classified', () => {
+        // The mapper cannot derive this: it also serves local mode and Celtic Cross, where a
+        // question is present and no chain was ever attempted.
+        const response = mapGeneratedReadingResponse(
+            singleCardRequest,
+            { citations: [], mode: 'bedrock', text: 'Summary.\nInterpretation.' },
+            undefined,
+            undefined,
+            true
+        );
+
+        expect(response.facets).toBeUndefined();
+        expect(response.metadata.intentMode).toBe('guidance');
+        expect(response.metadata.intentFallback).toBe(true);
+        expect(response.metadata.intentFacetCount).toBeUndefined();
+    });
 });
