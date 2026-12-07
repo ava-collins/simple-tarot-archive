@@ -9,9 +9,17 @@ for the CDK API stack. Endpoints and response contracts: `README.md`.
 
 - `local` (the code default; `yarn api:dev` serves on port 4100) returns deterministic
   placeholder readings and makes no AWS calls.
-- `bedrock` composes deterministic context from the active corpus bundle, runs one Knowledge
-  Base `Retrieve`, then one Bedrock `Converse` call. It fails closed with safe 400/503 errors
-  while enabled; it never falls back to `local`.
+- `bedrock` composes deterministic context from the active corpus bundle. A Celtic Cross or
+  schema-1 spread then runs one Knowledge Base `Retrieve` and one Bedrock `Converse` call. A
+  schema-2 single card runs no `Retrieve`: one `Converse` call when the request carries no
+  question, or two when it does — a classification call, then the generation call.
+
+The corpus path fails closed with safe 400/503 errors while enabled, and never falls back to
+`local` or to an older bundle. The intent classification step is the single exception and it
+fails open: a rejected or timed-out classification serves today's two-line reading and records
+`intentFallback` in response metadata. It never changes which corpus bundle a reading is built
+from, which is why the exception is safe. See
+`docs/bedrock_rag_api_integration.md#intent-aware-single-card-chain`.
 
 ## Auth and persistence
 

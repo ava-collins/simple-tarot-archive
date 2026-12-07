@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import {
+    GENERATION_TEMPERATURE,
+    MAX_GENERATION_TOKENS
+} from './constants';
 import { createConverseGenerator } from './converse-client';
 import {
     BedrockGenerationUnavailableError,
@@ -20,6 +24,22 @@ const config: ExplicitBedrockConfig = {
 const prompt: GenerationPrompt = {
     system: 'private-system-prompt-marker',
     user: 'private-user-prompt-marker'
+};
+
+const okOutput = {
+    output: {
+        message: {
+            content: [{ text: 'Overall reading.' }],
+            role: 'assistant' as const
+        }
+    },
+    stopReason: 'end_turn' as const
+};
+
+const silentOptions = {
+    logError: () => {},
+    logInfo: () => {},
+    now: () => 100
 };
 
 describe('createConverseGenerator', () => {
@@ -248,6 +268,98 @@ describe('createConverseGenerator', () => {
         ).rejects.toBeInstanceOf(BedrockGenerationUnavailableError);
         expect(JSON.stringify(logs)).not.toMatch(
             /private-system-prompt-marker|private-user-prompt-marker|private-output-marker|private-raw-error-marker/
+        );
+    });
+
+    it('defaults inferenceConfig to MAX_GENERATION_TOKENS and GENERATION_TEMPERATURE', async () => {
+        const calls: Array<{ command: unknown; options?: unknown }> = [];
+        const generator = createConverseGenerator(
+            config,
+            {
+                send: async (command, options) => {
+                    calls.push({ command: command.input, options });
+
+                    return okOutput;
+                }
+            },
+            silentOptions
+        );
+
+        await generator.generate(prompt);
+
+        expect(calls).toEqual([
+            {
+                command: expect.objectContaining({
+                    inferenceConfig: {
+                        maxTokens: MAX_GENERATION_TOKENS,
+                        temperature: GENERATION_TEMPERATURE
+                    }
+                }),
+                options: undefined
+            }
+        ]);
+    });
+
+    it('uses the supplied inference config when one is passed', async () => {
+        const commands: unknown[] = [];
+        const generator = createConverseGenerator(
+            config,
+            {
+                send: async command => {
+                    commands.push(command.input);
+
+                    return okOutput;
+                }
+            },
+            silentOptions
+        );
+
+        await generator.generate(prompt, 'request-123', {
+            inference: { maxTokens: 512, temperature: 0.2 }
+        });
+
+        expect(commands).toEqual([
+            expect.objectContaining({
+                inferenceConfig: { maxTokens: 512, temperature: 0.2 }
+            })
+        ]);
+    });
+
+    it('passes the abort signal through to send as the second argument', async () => {
+        const abortSignal = AbortSignal.timeout(4_000);
+        const sentOptions: unknown[] = [];
+        const generator = createConverseGenerator(
+            config,
+            {
+                send: async (_command, options) => {
+                    sentOptions.push(options);
+
+                    return okOutput;
+                }
+            },
+            silentOptions
+        );
+
+        await generator.generate(prompt, 'request-123', { abortSignal });
+
+        expect(sentOptions).toEqual([{ abortSignal }]);
+    });
+
+    it('maps an AbortError to the safe generation boundary error', async () => {
+        const generator = createConverseGenerator(
+            config,
+            {
+                send: async () => {
+                    throw Object.assign(new Error('private-abort-marker'), {
+                        name: 'AbortError'
+                    });
+                }
+            },
+            silentOptions
+        );
+
+        await expect(generator.generate(prompt)).rejects.toBeInstanceOf(
+            BedrockGenerationUnavailableError
         );
     });
 });

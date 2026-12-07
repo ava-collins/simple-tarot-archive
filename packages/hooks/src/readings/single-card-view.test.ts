@@ -44,4 +44,17 @@ describe('toSingleCardView', () => {
     it('rejects single-card readings with more than one position', () => {
         expect(toSingleCardView(readingWith({ positions: [fool, fool] }))).toBeNull();
     });
+
+    it('exposes the facets of a faceted reading', () => {
+        const facets = [
+            { id: 'facet-1', label: 'Losing the job', text: 'The Tower unsettles it.' },
+            { id: 'facet-2', label: 'Time to rehire', text: 'The wait may be short.' }
+        ];
+
+        expect(toSingleCardView(readingWith({ facets }))?.facets).toEqual(facets);
+    });
+
+    it('omits facets for a reading that has none', () => {
+        expect('facets' in (toSingleCardView(readingWith({})) ?? {})).toBe(false);
+    });
 });

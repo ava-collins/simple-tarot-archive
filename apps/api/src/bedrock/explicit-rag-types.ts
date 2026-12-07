@@ -1,5 +1,6 @@
 import type { RetrievalFilter } from '@aws-sdk/client-bedrock-agent-runtime';
 import type { ComposedReadingContext } from '../composer/contracts';
+import type { IntentAnalysis } from '../intent/contracts';
 import type { GeneratedReading, ReadingRequest } from '../readings/contracts';
 import type {
     BedrockEvaluationTrace,
@@ -47,8 +48,24 @@ export type KnowledgeBaseRetriever = {
     }): Promise<KnowledgeBaseRetrievalExecution>;
 };
 
+export type ConverseInference = {
+    maxTokens: number;
+    temperature: number;
+};
+
+export type ConverseCallOptions = {
+    /** Bounds wall-clock time including SDK retries, which the abort cuts off. */
+    abortSignal?: AbortSignal;
+    /** Defaults to the reading-generation settings when omitted. */
+    inference?: ConverseInference;
+};
+
 export type ConverseGenerator = {
-    generate(prompt: GenerationPrompt, requestId?: string): Promise<{
+    generate(
+        prompt: GenerationPrompt,
+        requestId?: string,
+        options?: ConverseCallOptions
+    ): Promise<{
         generated: GeneratedReading;
         trace: GenerationEvaluationTrace;
     }>;
@@ -63,6 +80,10 @@ export type ExplicitRagGenerationInput = {
 export type ExplicitRagReadingGenerator = {
     generateReading(input: ExplicitRagGenerationInput): Promise<{
         generated: GeneratedReading;
+        /** Present only when an intent chain ran and its output was accepted. */
+        intent?: IntentAnalysis;
+        /** Present only when an intent chain ran and did not produce an accepted analysis. */
+        intentFallback?: true;
         trace: BedrockEvaluationTrace;
     }>;
 };

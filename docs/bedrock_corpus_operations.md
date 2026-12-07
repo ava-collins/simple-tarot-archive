@@ -105,8 +105,10 @@ Production remains composer-disabled with no artifact read grant.
 3. After authorized deployment, confirm the bucket and Knowledge Base outputs did not change.
 4. Wait for the private workflow to report successful activation and completed ingestion.
 5. Confirm filtered retrieve-only results use approved selective metadata.
-6. Send a `POST /readings` request in Bedrock mode and confirm one retrieval and one Converse event,
-   generated text, and an empty public citations array without exposing private artifact or
-   retrieval content in logs or public issues.
+6. Send a `POST /readings` request in Bedrock mode and confirm the boundary events match the
+   spread. A Celtic Cross or schema-1 request logs one retrieval and one Converse event. A
+   schema-2 single card logs no retrieval, and one Converse event without a question or two with
+   one. In every case confirm generated text and an empty public citations array, without
+   exposing private artifact or retrieval content in logs or public issues.
 7. Confirm response metadata reports composer mode, the active corpus version, and aggregate
    relationship counts only.

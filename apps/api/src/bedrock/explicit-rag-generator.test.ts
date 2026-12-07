@@ -32,6 +32,12 @@ const generationTrace = {
     stopReason: 'end_turn'
 };
 
+const singleCardMustNotRun = {
+    generateReading: async () => {
+        throw new Error('Single-card generator must not run.');
+    }
+};
+
 describe('createExplicitRagReadingGenerator', () => {
     it('retrieves once, bounds evidence, and converses once with the explicit prompt', async () => {
         const context = composeReadingContext(
@@ -69,7 +75,8 @@ describe('createExplicitRagReadingGenerator', () => {
                         ]
                     };
                 }
-            }
+            },
+            singleCard: singleCardMustNotRun
         });
 
         const prompt = buildExplicitGenerationPrompt(
@@ -138,19 +145,39 @@ describe('createExplicitRagReadingGenerator', () => {
         expect(JSON.stringify(logs)).not.toContain('private-evidence-marker');
     });
 
-    it('skips retrieval and converses once for a schema-2 single card', async () => {
+    it('delegates a schema-2 single card to the single-card generator', async () => {
         const context = composeReadingContext(
             sanitizedSingleCardRequest,
             sanitizedComposerBundleV2
         );
         const retrievalInputs: unknown[] = [];
-        const converseInputs: unknown[] = [];
+        const singleCardInputs: unknown[] = [];
         const logs: unknown[] = [];
+        const delegated = {
+            generated: generatedReading,
+            intent: {
+                domains: ['work' as const],
+                facets: [
+                    {
+                        concern: 'The querent fears their position will end.',
+                        id: 'facet-1',
+                        label: 'Losing the job'
+                    }
+                ],
+                mode: 'faceted' as const,
+                schemaVersion: 1 as const,
+                timeHorizon: 'near-term' as const
+            },
+            trace: {
+                mode: 'deterministic' as const,
+                generation: generationTrace,
+                prompt: { system: 'delegated-system', user: 'delegated-user' }
+            }
+        };
         const generator = createExplicitRagReadingGenerator({
             converse: {
-                generate: async (prompt, requestId) => {
-                    converseInputs.push({ prompt, requestId });
-                    return { generated: generatedReading, trace: generationTrace };
+                generate: async () => {
+                    throw new Error('Converse must not run for a delegated reading.');
                 }
             },
             logInfo: (message, logContext) =>
@@ -160,30 +187,27 @@ describe('createExplicitRagReadingGenerator', () => {
                     retrievalInputs.push(input);
                     throw new Error('Retriever must not run.');
                 }
-            }
-        });
-        const prompt = buildExplicitGenerationPrompt(
-            sanitizedSingleCardRequest,
-            context,
-            []
-        );
+            },
+            singleCard: {
+                generateReading: async input => {
+                    singleCardInputs.push(input);
 
-        await expect(
-            generator.generateReading({
-                context,
-                request: sanitizedSingleCardRequest,
-                requestId: 'request-123'
-            })
-        ).resolves.toEqual({
-            generated: generatedReading,
-            trace: {
-                mode: 'deterministic',
-                generation: generationTrace,
-                prompt
+                    return delegated;
+                }
             }
         });
+
+        const input = {
+            context,
+            request: sanitizedSingleCardRequest,
+            requestId: 'request-123'
+        };
+
+        // Returned verbatim: the branch owns no shaping of its own, so intent and
+        // intentFallback reach the executor untouched.
+        await expect(generator.generateReading(input)).resolves.toBe(delegated);
+        expect(singleCardInputs).toEqual([input]);
         expect(retrievalInputs).toEqual([]);
-        expect(converseInputs).toEqual([{ prompt, requestId: 'request-123' }]);
         expect(logs).toEqual([]);
     });
 
@@ -217,7 +241,8 @@ describe('createExplicitRagReadingGenerator', () => {
                         results: []
                     };
                 }
-            }
+            },
+            singleCard: singleCardMustNotRun
         });
 
         const result = await generator.generateReading({
@@ -252,7 +277,8 @@ describe('createExplicitRagReadingGenerator', () => {
                     requestedResultCount: 5,
                     results: []
                 })
-            }
+            },
+            singleCard: singleCardMustNotRun
         });
 
         await generator.generateReading({
@@ -302,7 +328,8 @@ describe('createExplicitRagReadingGenerator', () => {
                 retrieve: async () => {
                     throw retrievalError;
                 }
-            }
+            },
+            singleCard: singleCardMustNotRun
         });
 
         await expect(

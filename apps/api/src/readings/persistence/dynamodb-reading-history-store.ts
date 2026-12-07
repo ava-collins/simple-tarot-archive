@@ -70,6 +70,7 @@ export const toSuccessfulReadingItem = (
     spread: input.readingResponse.spread,
     updatedAt: input.createdAt,
     userId: input.userId,
+    ...(input.intentAnalysis ? { intentAnalysis: input.intentAnalysis } : {}),
     ...(input.request.question ? { question: input.request.question } : {}),
     ...(input.requestId ? { requestId: input.requestId } : {})
 });

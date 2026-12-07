@@ -84,9 +84,11 @@ The route:
 2. Uses the offline placeholder generator without S3 access in local mode.
 3. In enabled mode, reads the active pointer, validates or reuses one immutable bundle snapshot,
    and composes exact card and relationship context.
-4. Builds one reading-level retrieval query and the exact active-version retrieval filter.
-5. Requests five Knowledge Base results without a reranker and reduces usable text to bounded
-   internal evidence.
+4. For a schema-2 single card, delegates to the intent-aware single-card chain below, which
+   runs no Knowledge Base retrieval and makes one or two Converse calls.
+5. For every other spread, builds one reading-level retrieval query and the exact active-version
+   retrieval filter, requests five Knowledge Base results without a reranker, and reduces usable
+   text to bounded internal evidence.
 6. Builds the precedence-ordered explicit generation prompt.
 7. Calls Bedrock Converse through the configured application inference profile. If retrieval
    succeeds with zero usable results, this call still uses deterministic context alone.
@@ -149,6 +151,7 @@ Enabled development uses `apps/api/src/composer/prompt-builder.ts`, which orders
 - named positional relationships
 - whole-spread relationships
 - optional bounded retrieved themes
+- optional intent analysis, for faceted and wildcard single-card readings only
 - user intent
 - response requirements
 
@@ -170,7 +173,8 @@ rule IDs are not rendered.
 - `composer/prompt-builder.ts` places authoritative deterministic context before escaped retrieved
   themes and user intent.
 - `converse-client.ts` sends one `ConverseCommand` through the configured application inference
-  profile with a 3,072-token maximum and temperature `0.7`.
+  profile. Its defaults are a 3,072-token maximum and temperature `0.7`; a caller may supply a
+  per-call inference config and an `AbortSignal`, which the intent-aware chain below uses.
 
 Retrieval evidence is untrusted, prompt-only data for normal readings. It does not enter the normal
 response, persistence, logs, or safe errors. The authenticated development evaluation response is
@@ -182,6 +186,118 @@ text and an empty citations array.
 Boundary logs contain request ID, timing, configured resource identity, counts, prompt lengths,
 token usage, output length, and stop reason. They do not contain queries, retrieved evidence,
 prompts, or generated text.
+
+## Intent-aware single-card chain
+
+`apps/api/src/bedrock/deterministic-single-card-generator.ts` owns the schema-2 single-card
+path; `explicit-rag-generator.ts` delegates that branch to it and the retrieval path above is
+untouched. No Knowledge Base retrieval runs for a schema-2 single card, before or after this
+change.
+
+A request with no question, or a question of whitespace only, makes **one** Converse call with
+the unchanged `DETERMINISTIC_SINGLE_CARD_SYSTEM_PROMPT` and carries no intent metadata. Nothing
+is classified, so nothing can fall back.
+
+A request carrying a question makes **two** Converse calls:
+
+1. The intent call. `apps/api/src/intent/intent-prompt.ts` asks the model to classify the
+   question as one JSON object; `intent-validator.ts` parses it strictly and rejects anything it
+   does not recognise. The call uses a 512-token maximum, temperature `0.2`, and a 4,000 ms
+   deadline enforced with `AbortSignal.timeout`. It runs on its **own** Bedrock client with
+   `maxAttempts: 1`, separate from the generation client's `BEDROCK_MAX_ATTEMPTS`: this is the
+   call allowed to fail open, the generation call after it is not, and both draw on one
+   account-level token bucket. Retrying the call that may fail would make the throttle the
+   querent actually sees more likely, and the deadline cannot prevent that — it bounds how long
+   a failure costs, not how much of the budget it spends. The accepted classification is
+   aggregate: a mode, ordered concerns, life domains, and a time horizon.
+2. The generation call, whose prompt the mode selects:
+
+| Mode | Prompt | Output |
+|---|---|---|
+| `faceted` | `FACETED_SINGLE_CARD_SYSTEM_PROMPT` | one summary line plus one line per concern, 4,096-token maximum |
+| `wildcard` | `WILDCARD_SINGLE_CARD_SYSTEM_PROMPT` | two lines naming influences the querent has not named |
+| `guidance` | `DETERMINISTIC_SINGLE_CARD_SYSTEM_PROMPT`, unchanged | two lines, default 3,072-token maximum |
+
+`guidance` deliberately carries no `<intent>` block, so its prompt is byte-identical to the
+no-question prompt and to the fail-open prompt below. Faceted and wildcard prompts receive an
+`<intent>` block after the card context. Its mode, domains, and horizon come from closed unions
+the validator enforces; concern labels and text are escaped as untrusted data, because they were
+derived from the querent's own input.
+
+`wildcard` is a question that is not a question — gibberish, a test string, a fragment with no
+discernible ask. Its reading names unknown forces at work rather than remarking on the question,
+and it always carries the `hidden-knowledge` domain, which the validator derives from the mode
+rather than accepting from the model.
+
+### Why this step fails open
+
+A rejected, timed-out, throttled, or failed intent call does **not** fail the request. The chain
+falls back to `DETERMINISTIC_SINGLE_CARD_SYSTEM_PROMPT`, returns the two-line reading, and
+records the fallback in response metadata.
+
+This is a deliberate exception to the pipeline's fail-closed stance, not an oversight.
+Fail-closed exists to protect corpus correctness: never serve a reading built from a stale,
+corrupt, or cross-version corpus. A missing intent classification threatens no such
+correctness — it costs personalisation only, and it never changes which bundle a reading is
+built from. So this one enhancement fails open while the corpus path keeps failing closed, still
+returning safe 400/503 errors and never falling back to an old bundle or the local placeholder.
+
+### Response contract
+
+`ReadingResponse` gains an optional `facets` array of `{ id, label, text }`, present only for a
+faceted reading that produced at least one line. `label` is a short noun phrase safe to show the
+querent, and the validator is what keeps that promise: a label over 80 characters or a concern
+over 300 rejects the whole analysis, so the chain falls open rather than publishing a paragraph
+as a label. Nothing downstream re-checks either field. Existing clients keep working unchanged:
+`summary` is still the first line, and `positions[0].text` carries the facet texts joined by a
+blank line.
+
+`metadata` gains three optional fields. All three are optional because this metadata is shared
+by Celtic Cross, schema 1, and local mode, and is read back from every reading already stored in
+DynamoDB, so a required field would make the type lie about history.
+
+| Field | Meaning |
+|---|---|
+| `intentMode` | the classification that shaped the reading, or `guidance` on a fallback |
+| `intentFacetCount` | concerns the analysis found, which may exceed `facets.length` |
+| `intentFallback` | the intent-aware path did not deliver what it promised |
+
+`intentFallback` has two causes, told apart by `intentMode`:
+
+- `intentMode: 'guidance'` with no facet count — the intent call failed and the chain used
+  today's prompt.
+- `intentMode: 'faceted'` with a facet count — the classification succeeded, but the generation
+  answered every concern in one line, so no facet survived mapping. Anyone counting fail-open
+  events from `intentFallback` alone conflates the two; `intentMode` separates them.
+
+A faceted generation that answered only some concerns keeps the concerns it answered and is
+**not** a fallback. There, `facets.length` below `intentFacetCount` is the signal, and the
+unanswered concerns are dropped rather than padded with a canned line.
+
+Questions are capped at 1,000 characters and rejected with a `400` naming the field rather than
+truncated: a silently shortened question produces a reading that answers less than was asked. The
+cap bounds the **trimmed** question, which is the string the request stores and the model sees, so
+surrounding whitespace never decides the outcome. The `400` body carries both `errors` and a
+`message` joining them, because a question the user typed is the first input to this route that a
+person can get wrong, and a bare status line tells them nothing.
+
+### Evaluation, persistence, and logs
+
+`EVALUATION_SCHEMA_VERSION` is **unchanged** and the evaluation trace carries no intent fields.
+This path's trace keeps `mode: 'deterministic'` and its existing fields. An intent trace is
+deferred to the evaluation-trace stage of this work, which is also where the fallback rate and
+the per-call durations get measured properly.
+
+Authenticated successful readings persist the accepted analysis as an optional `intentAnalysis`
+on the reading-history record. The record's `schemaVersion` stays `1`: the field is additive and
+optional, so records written before it simply have none and no migration is needed. Failed
+attempts persist no intent, and a fallback persists none either, because no analysis was
+accepted.
+
+Logs stay aggregate. The chain logs the mode, the facet count, the fallback flag, and the
+request ID — never question text, concern labels, or concern text. Validator rejection reasons
+name no model-supplied key, because a model chooses its own key names and could echo question
+text into one.
 
 ## Runtime Configuration
 

@@ -17,12 +17,19 @@ type ExplicitRagGeneratorOptions = {
     converse: ConverseGenerator;
     logInfo?: AppLogger['logInfo'];
     retriever: KnowledgeBaseRetriever;
+    /**
+     * Owns the schema-2 single-card path, including its intent chain. Required rather than
+     * defaulted: a missing one would silently serve every single-card reading without the
+     * chain, which is exactly the misconfiguration no test would catch.
+     */
+    singleCard: ExplicitRagReadingGenerator;
 };
 
 export function createExplicitRagReadingGenerator({
     converse,
     logInfo = logger.logInfo,
-    retriever
+    retriever,
+    singleCard
 }: ExplicitRagGeneratorOptions): ExplicitRagReadingGenerator {
     return {
         async generateReading(input) {
@@ -30,24 +37,7 @@ export function createExplicitRagReadingGenerator({
                 input.context.composerSchemaVersion === 2 &&
                 input.context.spreadMode === 'single-card'
             ) {
-                const prompt = buildExplicitGenerationPrompt(
-                    input.request,
-                    input.context,
-                    []
-                );
-                const generation = await converse.generate(
-                    prompt,
-                    input.requestId
-                );
-
-                return {
-                    generated: generation.generated,
-                    trace: {
-                        mode: 'deterministic',
-                        generation: generation.trace,
-                        prompt
-                    }
-                };
+                return singleCard.generateReading(input);
             }
 
             const query = buildRetrievalQuery(input.request, input.context);

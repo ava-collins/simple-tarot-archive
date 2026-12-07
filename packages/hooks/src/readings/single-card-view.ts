@@ -1,10 +1,11 @@
-import type { ReadingResponse } from './reading-contracts';
+import type { ReadingFacet, ReadingResponse } from './reading-contracts';
 
 export const SINGLE_CARD_SPREAD = 'single_card';
 
 export type SingleCardView = {
     cardIndex: number;
     cardName: string;
+    facets?: ReadingFacet[];
     position: string;
     reversed: boolean;
     summary: string;
@@ -21,5 +22,13 @@ export function toSingleCardView(reading: ReadingResponse): SingleCardView | nul
 
     const { cardIndex, cardName, position, reversed, text } = card;
 
-    return { cardIndex, cardName, position, reversed, summary: reading.summary, text };
+    return {
+        cardIndex,
+        cardName,
+        ...(reading.facets === undefined ? {} : { facets: reading.facets }),
+        position,
+        reversed,
+        summary: reading.summary,
+        text
+    };
 }

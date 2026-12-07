@@ -154,6 +154,52 @@ describe('toSuccessfulReadingItem', () => {
     });
 });
 
+const facetedIntentAnalysis = {
+    domains: ['work' as const],
+    facets: [
+        {
+            concern: 'The querent fears their position will end.',
+            id: 'facet-1',
+            label: 'Losing the job'
+        }
+    ],
+    mode: 'faceted' as const,
+    schemaVersion: 1 as const,
+    timeHorizon: 'near-term' as const
+};
+
+describe('toSuccessfulReadingItem intent persistence', () => {
+    const itemWith = (intentAnalysis?: typeof facetedIntentAnalysis) =>
+        toSuccessfulReadingItem({
+            createdAt: '2026-07-02T14:00:00.000Z',
+            generatedReading,
+            ...(intentAnalysis === undefined ? {} : { intentAnalysis }),
+            readingResponse,
+            request,
+            requestId: 'request-123',
+            userId: 'user-sub-123'
+        });
+
+    it('stores intentAnalysis when the execution produced one', () => {
+        expect(itemWith(facetedIntentAnalysis).intentAnalysis).toEqual(
+            facetedIntentAnalysis
+        );
+    });
+
+    it('omits intentAnalysis when no intent was produced', () => {
+        expect('intentAnalysis' in itemWith()).toBe(false);
+    });
+
+    it('keeps schemaVersion 1 and the existing key shapes', () => {
+        const item = itemWith(facetedIntentAnalysis);
+
+        expect(item.schemaVersion).toBe(1);
+        expect(item.pk).toBe(itemWith().pk);
+        expect(item.sk).toBe(itemWith().sk);
+        expect(item.entityType).toBe('reading');
+    });
+});
+
 describe('toFailedReadingAttemptItem', () => {
     it('serializes failed attempts separately from user-facing reading history', () => {
         expect(

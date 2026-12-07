@@ -11,7 +11,7 @@ public/private boundary, so work through these steps in order.
 
 ## 1. Locate the change area
 
-Find each area the change touches in [change-areas.md](change-areas.md): prompt, composer,
+Find each area the change touches in [change-areas.md](change-areas.md): prompt, intent, composer,
 Bedrock runtime, evaluation, persistence, mobile history, corpus, or infra.
 
 Done when you know, for every touched area, the files to edit, the focused tests to update, and
