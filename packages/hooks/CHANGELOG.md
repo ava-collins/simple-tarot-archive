@@ -1,3 +1,10 @@
+# [@simpletarot/hooks-v2.5.0](https://github.com/ava-collins/simple-tarot/compare/@simpletarot/hooks-v2.4.0...@simpletarot/hooks-v2.5.0) (2026-12-07)
+
+
+### Features
+
+* **api:** intent aware single card ([#70](https://github.com/ava-collins/simple-tarot/issues/70)) ([83ab0fa](https://github.com/ava-collins/simple-tarot/commit/83ab0fadf90ac5717b56a71187d50f38cde35086))
+
 # [@simpletarot/hooks-v2.4.0](https://github.com/ava-collins/simple-tarot/compare/@simpletarot/hooks-v2.3.0...@simpletarot/hooks-v2.4.0) (2026-12-05)
 
 
