@@ -3,7 +3,8 @@ import {
     INTENT_MODES,
     INTENT_SCHEMA_VERSION,
     INTENT_TIME_HORIZONS,
-    MAX_INTENT_FACETS
+    MAX_INTENT_FACETS,
+    WILDCARD_INTENT_DOMAIN
 } from './constants';
 import type {
     IntentAnalysis,
@@ -39,7 +40,10 @@ const unexpectedKeyIn = (
     const missing = required.find(key => !(key in value));
 
     if (unexpected !== undefined) {
-        return `unexpected key "${unexpected}"`;
+        // The key name itself is model-supplied, so it never enters the reason: reasons are
+        // logged, and logs are aggregate-only. Stage 2's trace carries the raw output for
+        // anyone who needs to know which key it was.
+        return 'an unexpected key';
     }
 
     return missing === undefined ? undefined : `missing key "${missing}"`;
@@ -200,14 +204,20 @@ export function validateIntentAnalysis(
         return rejected('faceted mode supplied no facets');
     }
 
-    if (mode === 'guidance' && facets.facets.length > 0) {
-        return rejected('guidance mode supplied facets');
+    // guidance and wildcard both describe a question with no enumerable concerns.
+    if (mode !== 'faceted' && facets.facets.length > 0) {
+        return rejected(`${mode} mode supplied facets`);
     }
 
     return {
         ok: true,
         value: {
-            domains: domains.domains,
+            // Wildcard's domain follows from the mode by rule, so it is derived rather than
+            // accepted: the model cannot get wrong what it was never asked to decide.
+            domains:
+                mode === 'wildcard'
+                    ? [WILDCARD_INTENT_DOMAIN]
+                    : domains.domains,
             facets: facets.facets,
             mode,
             schemaVersion: INTENT_SCHEMA_VERSION,

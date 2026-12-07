@@ -1,4 +1,5 @@
 import { GENERAL_READING_INTENT } from '../bedrock/constants';
+import { escapePromptData } from '../bedrock/escape-prompt-data';
 import type { GenerationPrompt } from '../bedrock/explicit-rag-types';
 import { ReadingRequest } from '../readings/contracts';
 import {
@@ -108,12 +109,6 @@ const renderRelationships = (
 const nonEmptySections = (
     sections: Array<string | undefined>
 ): string[] => sections.filter((section): section is string => section !== undefined);
-
-const escapePromptData = (value: string): string =>
-    value
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;');
 
 const renderRetrievedThemes = (themes: string[]): string | undefined =>
     themes.length === 0

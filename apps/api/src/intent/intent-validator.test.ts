@@ -34,6 +34,13 @@ const expectRejection = (modelText: string): string => {
     return result.reason;
 };
 
+const wildcardOutput = {
+    domains: [],
+    facets: [],
+    mode: 'wildcard',
+    timeHorizon: 'unspecified'
+};
+
 describe('validateIntentAnalysis', () => {
     it('accepts a faceted analysis and assigns facet ids from array order', () => {
         const result = validateIntentAnalysis(serialize(facetedOutput));
@@ -74,6 +81,57 @@ describe('validateIntentAnalysis', () => {
                 timeHorizon: 'unspecified'
             }
         });
+    });
+
+    it('accepts a wildcard analysis and derives the hidden-knowledge domain', () => {
+        const result = validateIntentAnalysis(serialize(wildcardOutput));
+
+        expect(result).toEqual({
+            ok: true,
+            value: {
+                domains: ['hidden-knowledge'],
+                facets: [],
+                mode: 'wildcard',
+                schemaVersion: 1,
+                timeHorizon: 'unspecified'
+            }
+        });
+    });
+
+    it('replaces model-supplied domains in wildcard mode', () => {
+        // The domain follows from the mode by rule, so it is not the model's to get wrong.
+        const result = validateIntentAnalysis(
+            serialize({ ...wildcardOutput, domains: ['work', 'money'] })
+        );
+
+        expect(result.ok).toBe(true);
+        if (!result.ok) {
+            return;
+        }
+
+        expect(result.value.domains).toEqual(['hidden-knowledge']);
+    });
+
+    it('does not derive a domain for guidance or faceted modes', () => {
+        const guidance = validateIntentAnalysis(serialize(guidanceOutput));
+        const faceted = validateIntentAnalysis(serialize(facetedOutput));
+
+        expect(guidance.ok && guidance.value.domains).toEqual(['purpose']);
+        expect(faceted.ok && faceted.value.domains).toEqual(['work', 'money']);
+    });
+
+    it('allows hidden-knowledge as an ordinary domain outside wildcard mode', () => {
+        const result = validateIntentAnalysis(
+            serialize({ ...guidanceOutput, domains: ['hidden-knowledge'] })
+        );
+
+        expect(result.ok).toBe(true);
+    });
+
+    it('rejects wildcard mode with a non-empty facets array', () => {
+        expectRejection(
+            serialize({ ...wildcardOutput, facets: facetedOutput.facets })
+        );
     });
 
     it('accepts an empty domains array', () => {
@@ -224,5 +282,19 @@ describe('validateIntentAnalysis', () => {
         expectRejection(
             serialize({ ...guidanceOutput, advice: 'Trust the cards.' })
         );
+    });
+
+    it('never echoes model-supplied text in a rejection reason', () => {
+        // Reasons are logged by the analyzer, and logs are aggregate-only. A model can
+        // choose its own key names, so an interpolated key name is a path for question
+        // text to reach CloudWatch.
+        const reason = expectRejection(
+            serialize({
+                ...guidanceOutput,
+                'private-question-marker': 'leaked'
+            })
+        );
+
+        expect(reason).not.toContain('private-question-marker');
     });
 });

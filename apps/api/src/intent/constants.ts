@@ -14,7 +14,12 @@ export const INTENT_TEMPERATURE = 0.2;
 /** Bounds intent latency including SDK retries, which the abort cuts off. */
 export const INTENT_DEADLINE_MS = 4_000;
 
-export const INTENT_MODES = ['guidance', 'faceted'] as const;
+/**
+ * `wildcard` is a question that is not a question: gibberish, a test string, a fragment
+ * with no discernible ask. Kept apart from `guidance` because a vague question and a
+ * nonsense one are different inputs, and the harness should be able to count each.
+ */
+export const INTENT_MODES = ['guidance', 'faceted', 'wildcard'] as const;
 
 /**
  * Generic life domains, owned by this repository. The private corpus repository owns what
@@ -30,8 +35,12 @@ export const INTENT_DOMAINS = [
     'creativity',
     'conflict',
     'change',
-    'self'
+    'self',
+    'hidden-knowledge'
 ] as const;
+
+/** Derived for wildcard mode, where the unseen is the whole subject. */
+export const WILDCARD_INTENT_DOMAIN = 'hidden-knowledge' as const;
 
 export const INTENT_TIME_HORIZONS = [
     'immediate',
