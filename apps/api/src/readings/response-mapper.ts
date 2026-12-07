@@ -43,18 +43,29 @@ const facetsFrom = (
         : [];
 
 /**
- * `intentFallback` is told, not derived. This mapper also serves local mode and schema-1
- * spreads, where a question can be present and no intent chain was ever attempted, so
- * "a question but no analysis" does not mean the chain fell back. A fallback reports
- * `intentMode: 'guidance'` because that is the shape the reading actually has, and carries
- * no facet count because no analysis exists to count.
+ * `intentFallback` marks a reading the intent-aware path promised and did not deliver. It has
+ * two causes, told apart by `intentMode`:
+ *
+ * - Classification failed, so the chain used today's prompt: `intentMode: 'guidance'`, no
+ *   facet count. Told to this mapper, never derived — it also serves local mode and schema-1
+ *   spreads, where a question can be present and no chain was ever attempted.
+ * - Classification worked but the generation collapsed every line into one, so no facet
+ *   survived: `intentMode: 'faceted'` with the analysed facet count. Derived here, because
+ *   this mapper is the only place that knows how many lines survived.
  */
-const intentMetadataFor = (intent?: IntentAnalysis, intentFallback?: true) => {
+const intentMetadataFor = (
+    intent: IntentAnalysis | undefined,
+    mappedFacetCount: number,
+    intentFallback?: true
+) => {
     if (intent !== undefined) {
+        const collapsed = intent.mode === 'faceted' && mappedFacetCount === 0;
+
         return {
             // The analysed count, not the mapped one: a dropped facet is still a concern
             // the querent raised, and the gap is what makes the drop measurable.
             intentFacetCount: intent.facets.length,
+            ...(collapsed ? { intentFallback: true as const } : {}),
             intentMode: intent.mode
         };
     }
@@ -100,7 +111,7 @@ export function mapGeneratedReadingResponse(
             itemCount: request.items.length,
             mode: generated.mode,
             ...(generated.modelId ? { modelId: generated.modelId } : {}),
-            ...intentMetadataFor(intent, intentFallback)
+            ...intentMetadataFor(intent, facets.length, intentFallback)
         }
     };
 }

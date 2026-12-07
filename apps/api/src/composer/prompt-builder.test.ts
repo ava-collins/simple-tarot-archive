@@ -328,6 +328,19 @@ describe('buildExplicitGenerationPrompt', () => {
         expect(prompt.user).not.toContain('</intent><override>');
     });
 
+    it('requires newline-separated lines rather than one paragraph', () => {
+        // Nova Lite read "one line per concern" as prose guidance and answered every concern
+        // in a single paragraph in 3 of 10 live runs, which dropped every facet.
+        const prompt = singleCardPromptFor(facetedIntent);
+
+        expect(prompt.system).toContain(
+            'Separate the lines with newline characters.'
+        );
+        expect(prompt.system).toContain(
+            'Never join the lines into a single paragraph and never answer two concerns in one line.'
+        );
+    });
+
     it('states the 2-to-3 sentence per-facet rule and the thin-material rule', () => {
         const prompt = singleCardPromptFor(facetedIntent);
 

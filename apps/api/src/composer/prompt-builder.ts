@@ -62,6 +62,8 @@ const FACETED_SINGLE_CARD_SYSTEM_PROMPT = [
     'Select and synthesize only the orientation keywords and themes most relevant to each listed concern.',
     'Blend reflective guidance with possible future developments that may vary with the querent perspective.',
     'Return exactly one line for the overall summary followed by one line for each listed concern, in the order the concerns are listed.',
+    'Separate the lines with newline characters.',
+    'Never join the lines into a single paragraph and never answer two concerns in one line.',
     'Line 1 must be a one-sentence summary that answers the question as a whole.',
     'Each later line must address the concern at that position in two to three sentences.',
     'When the supplied fields, keywords, and themes do not speak to a concern, say so briefly and offer what the card does support, rather than stretching them to cover it.',

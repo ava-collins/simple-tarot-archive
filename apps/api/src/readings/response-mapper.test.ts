@@ -247,6 +247,27 @@ describe('mapGeneratedReadingResponse', () => {
         expect(response.metadata.intentFacetCount).toBe(2);
     });
 
+    it('marks a collapsed faceted generation as a fallback', () => {
+        // Observed live: the model answered every concern in one paragraph, so no line
+        // survived. Classification worked, generation did not honour the shape, and without
+        // this flag the degraded reading is indistinguishable from a healthy one.
+        const response = facetedReading(['One paragraph holding everything.'], facetedIntent(3));
+
+        expect(response.metadata.intentFallback).toBe(true);
+        expect(response.metadata.intentMode).toBe('faceted');
+        expect(response.metadata.intentFacetCount).toBe(3);
+    });
+
+    it('does not mark a partially mapped faceted generation as a fallback', () => {
+        const response = facetedReading(
+            ['Overall summary.', 'One.', 'Two.'],
+            facetedIntent(4)
+        );
+
+        expect(response.facets).toHaveLength(2);
+        expect(response.metadata.intentFallback).toBeUndefined();
+    });
+
     it('ignores surplus lines beyond the facet count', () => {
         const response = facetedReading(
             ['Overall summary.', 'One.', 'Two.', 'Surplus the model added.'],
