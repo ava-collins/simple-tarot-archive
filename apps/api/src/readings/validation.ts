@@ -1,3 +1,4 @@
+import { MAX_QUESTION_CHARACTERS } from '../intent/constants';
 import { ReadingItem, ReadingRequest, ReadingValidationResult } from './contracts';
 
 const isRecord = (input: unknown): input is Record<string, unknown> =>
@@ -76,6 +77,15 @@ export function validateReadingRequest(input: unknown): ReadingValidationResult 
 
     if (input.question !== undefined && typeof input.question !== 'string') {
         errors.push('question must be a string when provided');
+    } else if (
+        typeof input.question === 'string' &&
+        input.question.length > MAX_QUESTION_CHARACTERS
+    ) {
+        // Rejected, not truncated: a silently shortened question produces a reading that
+        // answers less than was asked, with no signal to the user.
+        errors.push(
+            `question must be at most ${MAX_QUESTION_CHARACTERS} characters`
+        );
     }
 
     if (errors.length > 0) {
