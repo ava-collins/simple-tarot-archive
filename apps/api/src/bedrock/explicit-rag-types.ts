@@ -47,8 +47,24 @@ export type KnowledgeBaseRetriever = {
     }): Promise<KnowledgeBaseRetrievalExecution>;
 };
 
+export type ConverseInference = {
+    maxTokens: number;
+    temperature: number;
+};
+
+export type ConverseCallOptions = {
+    /** Bounds wall-clock time including SDK retries, which the abort cuts off. */
+    abortSignal?: AbortSignal;
+    /** Defaults to the reading-generation settings when omitted. */
+    inference?: ConverseInference;
+};
+
 export type ConverseGenerator = {
-    generate(prompt: GenerationPrompt, requestId?: string): Promise<{
+    generate(
+        prompt: GenerationPrompt,
+        requestId?: string,
+        options?: ConverseCallOptions
+    ): Promise<{
         generated: GeneratedReading;
         trace: GenerationEvaluationTrace;
     }>;

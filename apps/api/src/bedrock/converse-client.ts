@@ -14,18 +14,27 @@ import {
     BedrockThrottledError
 } from './errors';
 import type {
+    ConverseCallOptions,
     ConverseGenerator,
     ExplicitBedrockConfig
 } from './explicit-rag-types';
 
 type ConverseSender = {
-    send(command: ConverseCommand): Promise<ConverseCommandOutput>;
+    send(
+        command: ConverseCommand,
+        options?: { abortSignal?: AbortSignal }
+    ): Promise<ConverseCommandOutput>;
 };
 
 type ConverseOptions = {
     logError?: AppLogger['logError'];
     logInfo?: AppLogger['logInfo'];
     now?: () => number;
+};
+
+const DEFAULT_INFERENCE = {
+    maxTokens: MAX_GENERATION_TOKENS,
+    temperature: GENERATION_TEMPERATURE
 };
 
 const isThrottling = (error: unknown): boolean =>
@@ -69,16 +78,18 @@ export function createConverseGenerator(
     const now = options.now ?? Date.now;
 
     return {
-        async generate(prompt, requestId) {
+        async generate(
+            prompt,
+            requestId,
+            options: ConverseCallOptions = {}
+        ) {
             const startedAt = now();
 
             try {
                 const output = await sender.send(
                     new ConverseCommand({
-                        inferenceConfig: {
-                            maxTokens: MAX_GENERATION_TOKENS,
-                            temperature: GENERATION_TEMPERATURE
-                        },
+                        inferenceConfig:
+                            options.inference ?? DEFAULT_INFERENCE,
                         messages: [
                             {
                                 role: 'user',
@@ -87,7 +98,10 @@ export function createConverseGenerator(
                         ],
                         modelId: config.modelArn,
                         system: [{ text: prompt.system }]
-                    })
+                    }),
+                    options.abortSignal === undefined
+                        ? undefined
+                        : { abortSignal: options.abortSignal }
                 );
                 const text = responseTextFor(output);
 
