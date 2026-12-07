@@ -20,6 +20,7 @@ The Bedrock path spans:
 - `apps/api/src/readings/*`
 - `apps/api/src/bedrock/*`
 - `apps/api/src/composer/*`
+- `apps/api/src/intent/*`
 - `apps/api/src/config.ts`
 - `apps/api/src/auth/*`
 - `apps/api/src/logging/*`
@@ -77,6 +78,8 @@ flowchart LR
     Retrieve["createKnowledgeBaseRetriever"]
     Evidence["buildRetrievalEvidence"]
     Prompt["buildExplicitGenerationPrompt"]
+    Single["deterministic single-card chain"]
+    Intent["createIntentAnalyzer"]
     Converse["createConverseGenerator"]
     Mode["getApiConfig().bedrock.mode"]
     Local["createLocalGeneratedReading"]
@@ -89,11 +92,15 @@ flowchart LR
     Validate --> Mode
     Mode --> Local
     Mode --> Composer
+    Composer --> Single
     Composer --> Query
     Query --> Retrieve
     Retrieve --> Evidence
     Evidence --> Prompt
     Composer --> Prompt
+    Single --> Intent
+    Intent --> Prompt
+    Single --> Prompt
     Prompt --> Converse
     Local --> Map
     Converse --> Map
@@ -114,6 +121,9 @@ Important files:
 - Knowledge Base retrieval: `apps/api/src/bedrock/knowledge-base-retriever.ts`
 - Evidence budgets: `apps/api/src/bedrock/retrieval-evidence.ts`
 - Explicit RAG orchestration: `apps/api/src/bedrock/explicit-rag-generator.ts`
+- Schema-2 single-card chain: `apps/api/src/bedrock/deterministic-single-card-generator.ts`
+- Intent contract, prompt, validator, analyzer: `apps/api/src/intent/*`
+- Untrusted-value escaping: `apps/api/src/bedrock/escape-prompt-data.ts`
 - Bedrock Converse: `apps/api/src/bedrock/converse-client.ts`
 - Shared reading execution: `apps/api/src/readings/reading-executor.ts`
 - Evaluation response contract: `apps/api/src/evaluations/contracts.ts`
@@ -175,8 +185,9 @@ interactive relevance/quality feedback, and exclusive-create run records.
 
 ## Bedrock calls
 
-`createExplicitRagReadingGenerator` performs exactly one retrieval and one generation boundary for
-each successful Bedrock reading:
+`createExplicitRagReadingGenerator` delegates a schema-2 single card to the injected single-card
+generator (see "Schema-2 single-card chain" below) and runs no retrieval for it. For every other
+spread it performs exactly one retrieval and one generation boundary:
 
 1. `buildRetrievalQuery` combines user intent with whole-spread and named-position themes.
 2. `createKnowledgeBaseRetriever` sends `RetrieveCommand` with the Knowledge Base ID, five results
@@ -186,8 +197,9 @@ each successful Bedrock reading:
    total at 8,000 characters.
 4. `buildExplicitGenerationPrompt` places deterministic context before escaped, untrusted
    retrieved themes and user intent.
-5. `createConverseGenerator` sends `ConverseCommand` through the configured inference profile with
-   a 3,072-token maximum and temperature `0.7`.
+5. `createConverseGenerator` sends `ConverseCommand` through the configured inference profile.
+   Its defaults are a 3,072-token maximum and temperature `0.7`; a caller may supply a per-call
+   inference config and an `AbortSignal`.
 
 Zero usable retrieval results still invoke Converse with deterministic context. Retrieval failure
 prevents Converse. Retrieved evidence never enters normal responses, persistence, logs, or safe
@@ -196,6 +208,29 @@ candidates and exact admitted evidence, without persistence or content-bearing l
 result contains text, an empty citations array, and the configured model/profile ID.
 
 Tests are colocated in `apps/api/src/bedrock/*.test.ts`.
+
+### Schema-2 single-card chain
+
+`createDeterministicSingleCardGenerator` owns this branch. It is a **required** option of
+`createExplicitRagReadingGenerator`, not a defaulted one: a missing one would serve every
+single-card reading without the chain, silently, and no test would catch it.
+
+1. Trim `request.question`. Empty means no intent call at all, and no intent metadata.
+2. Otherwise `createIntentAnalyzer` classifies the question: `buildIntentPrompt`, one Converse
+   call with a 512-token maximum, temperature `0.2`, and an `AbortSignal.timeout` of 4,000 ms,
+   then `validateIntentAnalysis`. It never throws; every failure is an outcome.
+3. `buildExplicitGenerationPrompt` takes the accepted analysis as an optional fourth argument.
+   `faceted` selects the faceted prompt and a 4,096-token cap; `wildcard` selects the wildcard
+   prompt; `guidance`, a failure, and no question all select today's prompt with default
+   inference.
+4. One generation `Converse` call, always. The trace stays `mode: 'deterministic'` with its
+   existing fields; `EVALUATION_SCHEMA_VERSION` is unchanged.
+
+The chain **fails open**, which is the one exception to the fail-closed stance below: a rejected,
+timed-out, or failed classification serves today's two-line reading and sets `intentFallback` in
+response metadata. It never changes which bundle a reading is built from. `mapGeneratedReadingResponse`
+takes the analysis as a fourth argument and the fallback flag as a fifth — the flag is told, not
+derived, because the same mapper serves local mode and schema-1 spreads where no chain ever ran.
 
 The route reads the active pointer on every enabled request and validates/caches one immutable
 bundle by complete pointer identity. It fails closed with safe 400/503 errors and never falls back

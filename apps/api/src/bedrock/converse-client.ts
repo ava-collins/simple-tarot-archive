@@ -81,7 +81,7 @@ export function createConverseGenerator(
         async generate(
             prompt,
             requestId,
-            options: ConverseCallOptions = {}
+            callOptions: ConverseCallOptions = {}
         ) {
             const startedAt = now();
 
@@ -89,7 +89,7 @@ export function createConverseGenerator(
                 const output = await sender.send(
                     new ConverseCommand({
                         inferenceConfig:
-                            options.inference ?? DEFAULT_INFERENCE,
+                            callOptions.inference ?? DEFAULT_INFERENCE,
                         messages: [
                             {
                                 role: 'user',
@@ -99,9 +99,9 @@ export function createConverseGenerator(
                         modelId: config.modelArn,
                         system: [{ text: prompt.system }]
                     }),
-                    options.abortSignal === undefined
+                    callOptions.abortSignal === undefined
                         ? undefined
-                        : { abortSignal: options.abortSignal }
+                        : { abortSignal: callOptions.abortSignal }
                 );
                 const text = responseTextFor(output);
 

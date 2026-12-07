@@ -14,6 +14,37 @@ them.
   - Card order, position, and orientation stated explicitly in the prompt.
   - Authoritative deterministic context first; retrieved themes after it, escaped as untrusted
     data.
+  - Four single-card system prompts, selected by intent mode:
+    `DETERMINISTIC_SINGLE_CARD_SYSTEM_PROMPT` (no question, guidance, and every fallback — its
+    bytes are pinned by an exact-prompt test), `FACETED_SINGLE_CARD_SYSTEM_PROMPT`,
+    `WILDCARD_SINGLE_CARD_SYSTEM_PROMPT`, and `EXPLICIT_SYSTEM_PROMPT` for other spreads.
+  - A guidance intent renders no `<intent>` block, so its prompt stays byte-identical to the
+    no-question and fallback prompts.
+  - Anything derived from the querent's question is untrusted: concern labels and text go
+    through `bedrock/escape-prompt-data.ts`, as retrieved themes do.
+
+## Intent
+
+- **Read:** `docs/bedrock_rag_api_integration.md` → "Intent-aware single-card chain".
+- **Edit:** `apps/api/src/intent/` (constants, contracts, prompt builder, validator, analyzer) or
+  `apps/api/src/bedrock/deterministic-single-card-generator.ts` for the chain itself.
+- **Test:** the colocated tests; also
+  `apps/api/src/readings/response-mapper.test.ts` when the response contract moves.
+- **Preserve:**
+  - The chain fails open. Every analyzer failure is an outcome, never a throw, and a failed
+    classification serves today's two-line reading with `intentFallback` in metadata. The corpus
+    path around it still fails closed.
+  - Exactly one generation `Converse` call in every case, plus at most one intent call. No
+    question, or a whitespace-only question, means no intent call at all.
+  - The intent call's 4,000 ms `AbortSignal` deadline, 512-token maximum, and temperature `0.2`.
+  - The validator is strict and closed: unknown keys reject, the mode and facet count must agree,
+    and a wildcard analysis always carries the derived `hidden-knowledge` domain.
+  - Rejection reasons name no model-supplied key. A model picks its own key names and could echo
+    question text into one, and reasons are logged.
+  - Prompt wording is generated from the constants (domains, horizons, facet cap), so the
+    instructions cannot drift from what the validator accepts.
+  - Logs and metadata stay aggregate: modes, counts, durations, flags. Never question text,
+    concern labels, or concern text.
 
 ## Composer
 
@@ -37,8 +68,11 @@ them.
 - **Preserve** (an approved design is the only route to changing these):
   - One reading-level `Retrieve`: five results by default, no reranker, 2,000 characters per
     result, 8,000 evidence characters in total.
-  - One `Converse` call. Zero retrieval results still generate from deterministic context; a
-    retrieval failure prevents `Converse`.
+  - One generation `Converse` call per reading. Zero retrieval results still generate from
+    deterministic context; a retrieval failure prevents `Converse`. A schema-2 single card adds
+    at most one further call, the intent classification — see "Intent".
+  - `converse-client.ts` defaults (3,072 tokens, temperature `0.7`) apply whenever a caller
+    passes no per-call inference config.
   - Model precedence: inference profile ARN, profile ID, model ARN, model ID.
   - The deployed API stack sets `BEDROCK_RUNTIME_MODE=bedrock` unconditionally. Local mode exists
     only for offline development (`yarn api:dev` without Bedrock env vars).

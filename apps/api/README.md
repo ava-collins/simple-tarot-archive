@@ -24,10 +24,20 @@ the default placeholder image. The Expo app calls this route directly from the
 device; see [Mobile Data Access](../../docs/mobile-data-access.md).
 
 `POST /readings` accepts a spread, ordered card items, reversed flags, and an
-optional question. The route validates input, then either uses the legacy local
-prompt or loads the approved active composer bundle, composes exact context,
-and calls Bedrock Knowledge Bases with an active-version filter. See
-[Deterministic Composer Runtime](../../docs/deterministic-composer-runtime.md).
+optional question of at most 1,000 characters. A longer question is rejected
+with `400` and the error `question must be at most 1000 characters`. It is never
+truncated, because a silently shortened question produces a reading that answers
+less than was asked — clients should enforce the same cap in their own UI.
+
+The route validates input, then either uses the legacy local prompt or loads the
+approved active composer bundle and composes exact context. A Celtic Cross or
+schema-1 spread then calls Bedrock Knowledge Bases with an active-version
+filter. A schema-2 single card skips retrieval and runs the intent-aware chain:
+one Converse call without a question, or a classification call followed by the
+generation call with one. See
+[Deterministic Composer Runtime](../../docs/deterministic-composer-runtime.md)
+and
+[Bedrock RAG API Integration](../../docs/bedrock_rag_api_integration.md#intent-aware-single-card-chain).
 
 Authenticated successful readings are persisted to DynamoDB with the full
 `ReadingResponse`, generated reading text, original request/question,
@@ -62,7 +72,7 @@ calls the readings and avatar routes.
 
 ## Response and Error Contracts
 
-Three behaviors here are easy to assume wrongly. Each is deliberate, and each has bitten before.
+Four behaviors here are easy to assume wrongly. Each is deliberate, and each has bitten before.
 
 **`readingId` is not unique.** It is derived deterministically from the generation mode, the
 spread, and the card indices, so the same cards drawn twice produce the same `readingId` — across
@@ -85,6 +95,16 @@ Every other failure returns a coded object:
 The shared client in `@simpletarot/hooks` reads only `message`, so a validation failure surfaces
 in the app as a generic status-code error rather than a field-level message. Anything needing
 per-field feedback must validate client-side as well.
+
+**A faceted reading says the same thing twice.** A faceted single-card response carries both
+`facets`, an array of `{ id, label, text }`, and `positions[0].text`, which is those same texts
+joined by a blank line. The duplication is deliberate: it keeps `summary` plus `positions` valid
+for every existing client and every reading already stored in DynamoDB. Render one or the other,
+never both. `facets` is absent unless the reading is faceted and produced at least one line, and
+`metadata.intentFacetCount` may exceed `facets.length` — the analysis found a concern the
+generation did not answer, and unanswered concerns are dropped rather than padded. See
+[Bedrock RAG API Integration](../../docs/bedrock_rag_api_integration.md#response-contract) for
+`intentMode`, `intentFacetCount`, and `intentFallback`.
 
 **Error dispatch keys off `error.name`, not the class.** The handler matches the string in
 `error.name` to choose a status and code. A new error class that does not set `name` explicitly
