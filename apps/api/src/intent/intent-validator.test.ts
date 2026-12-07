@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_INTENT_FACETS } from './constants';
+import {
+    MAX_FACET_CONCERN_CHARACTERS,
+    MAX_FACET_LABEL_CHARACTERS,
+    MAX_INTENT_FACETS
+} from './constants';
 import { validateIntentAnalysis } from './intent-validator';
 
 const facetedOutput = {
@@ -296,5 +300,62 @@ describe('validateIntentAnalysis', () => {
         );
 
         expect(reason).not.toContain('private-question-marker');
+    });
+
+    it('accepts a label and concern at exactly their caps', () => {
+        const result = validateIntentAnalysis(
+            serialize({
+                ...facetedOutput,
+                facets: [
+                    {
+                        concern: 'c'.repeat(MAX_FACET_CONCERN_CHARACTERS),
+                        label: 'l'.repeat(MAX_FACET_LABEL_CHARACTERS)
+                    }
+                ]
+            })
+        );
+
+        expect(result.ok).toBe(true);
+    });
+
+    it('rejects a label longer than a short noun phrase', () => {
+        // `label` is published to the client as `facets[].label` and the response contract
+        // calls it a short noun phrase. Nothing downstream re-checks it, so a paragraph
+        // returned as a label would reach the querent's screen as one.
+        const reason = expectRejection(
+            serialize({
+                ...facetedOutput,
+                facets: [
+                    {
+                        concern: 'The querent fears losing their job.',
+                        label: `private-label-marker ${'l'.repeat(
+                            MAX_FACET_LABEL_CHARACTERS
+                        )}`
+                    }
+                ]
+            })
+        );
+
+        expect(reason).toContain('label');
+        expect(reason).not.toContain('private-label-marker');
+    });
+
+    it('rejects a concern longer than its cap', () => {
+        const reason = expectRejection(
+            serialize({
+                ...facetedOutput,
+                facets: [
+                    {
+                        concern: `private-concern-marker ${'c'.repeat(
+                            MAX_FACET_CONCERN_CHARACTERS
+                        )}`,
+                        label: 'Job loss'
+                    }
+                ]
+            })
+        );
+
+        expect(reason).toContain('concern');
+        expect(reason).not.toContain('private-concern-marker');
     });
 });

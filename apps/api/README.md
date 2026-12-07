@@ -24,10 +24,15 @@ the default placeholder image. The Expo app calls this route directly from the
 device; see [Mobile Data Access](../../docs/mobile-data-access.md).
 
 `POST /readings` accepts a spread, ordered card items, reversed flags, and an
-optional question of at most 1,000 characters. A longer question is rejected
-with `400` and the error `question must be at most 1000 characters`. It is never
-truncated, because a silently shortened question produces a reading that answers
-less than was asked — clients should enforce the same cap in their own UI.
+optional question of at most 1,000 characters, counted after trimming. A longer
+question is rejected with `400` and the error `question must be at most 1000
+characters`. It is never truncated, because a silently shortened question
+produces a reading that answers less than was asked — clients should enforce the
+same cap in their own UI, and the mobile question field does not yet.
+
+Validation failures return `{ errors: string[], message: string }`, where
+`message` joins the reasons. Every reason is a static template naming a field, so
+the body never echoes request content back to the caller.
 
 The route validates input, then either uses the legacy local prompt or loads the
 approved active composer bundle and composes exact context. A Celtic Cross or

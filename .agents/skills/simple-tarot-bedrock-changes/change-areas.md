@@ -37,8 +37,13 @@ them.
   - Exactly one generation `Converse` call in every case, plus at most one intent call. No
     question, or a whitespace-only question, means no intent call at all.
   - The intent call's 4,000 ms `AbortSignal` deadline, 512-token maximum, and temperature `0.2`.
+  - The intent call's **own** Bedrock client with `maxAttempts: 1` (`intentBedrockConfigFor`),
+    separate from generation's `BEDROCK_MAX_ATTEMPTS`. The call that may fail open must not spend
+    retry budget the generation call needs from the same account-level token bucket.
   - The validator is strict and closed: unknown keys reject, the mode and facet count must agree,
     and a wildcard analysis always carries the derived `hidden-knowledge` domain.
+  - Facet field caps: a `label` over 80 characters or a `concern` over 300 rejects the analysis.
+    `label` is published to the client as a short noun phrase and nothing downstream re-checks it.
   - Rejection reasons name no model-supplied key. A model picks its own key names and could echo
     question text into one, and reasons are logged.
   - Prompt wording is generated from the constants (domains, horizons, facet cap), so the

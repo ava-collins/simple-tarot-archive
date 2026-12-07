@@ -17,6 +17,7 @@ import {
     type ReadingExecution,
     type ReadingExecutor
 } from '../readings/reading-executor';
+import { MAX_QUESTION_CHARACTERS } from '../intent/constants';
 import { mapGeneratedReadingResponse } from '../readings/response-mapper';
 import { encodeReadingEntryId } from '../readings/persistence/reading-entry-id';
 import { ReadingNotFoundError } from '../readings/reading-not-found-error';
@@ -880,5 +881,60 @@ describe('createPostReadingHandler intent wiring', () => {
 
         expect(attempt).toBeDefined();
         expect(JSON.stringify(attempt)).not.toContain('intent');
+    });
+});
+
+describe('createPostReadingHandler validation errors', () => {
+    const tooLongQuestion = 'q'.repeat(MAX_QUESTION_CHARACTERS + 1);
+    const capMessage = `question must be at most ${MAX_QUESTION_CHARACTERS} characters`;
+
+    it('explains a rejected question in a message the client can show', async () => {
+        const response = createResponse();
+        const handler = createPostReadingHandler({ executor: createExecutor() });
+
+        await handler(
+            createRequest({ ...requestBody, question: tooLongQuestion }),
+            response as never,
+            vi.fn()
+        );
+
+        expect(response.status).toHaveBeenCalledWith(400);
+        expect(response.json).toHaveBeenCalledWith({
+            errors: [capMessage],
+            message: capMessage
+        });
+    });
+
+    it('joins several rejection reasons into one message', async () => {
+        const response = createResponse();
+        const handler = createPostReadingHandler({ executor: createExecutor() });
+
+        await handler(
+            createRequest({ items: [] }),
+            response as never,
+            vi.fn()
+        );
+
+        expect(response.json).toHaveBeenCalledWith({
+            errors: [
+                'spread must be a non-empty string',
+                'items must include at least one card'
+            ],
+            message:
+                'spread must be a non-empty string; items must include at least one card'
+        });
+    });
+
+    it('never reaches the executor for a rejected body', async () => {
+        const executor = createExecutor();
+        const handler = createPostReadingHandler({ executor });
+
+        await handler(
+            createRequest({ ...requestBody, question: tooLongQuestion }),
+            createResponse() as never,
+            vi.fn()
+        );
+
+        expect(executor.execute).not.toHaveBeenCalled();
     });
 });

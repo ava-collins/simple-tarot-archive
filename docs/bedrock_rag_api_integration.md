@@ -203,9 +203,13 @@ A request carrying a question makes **two** Converse calls:
 1. The intent call. `apps/api/src/intent/intent-prompt.ts` asks the model to classify the
    question as one JSON object; `intent-validator.ts` parses it strictly and rejects anything it
    does not recognise. The call uses a 512-token maximum, temperature `0.2`, and a 4,000 ms
-   deadline enforced with `AbortSignal.timeout`, which bounds wall-clock time including SDK
-   retries. The accepted classification is aggregate: a mode, ordered concerns, life domains,
-   and a time horizon.
+   deadline enforced with `AbortSignal.timeout`. It runs on its **own** Bedrock client with
+   `maxAttempts: 1`, separate from the generation client's `BEDROCK_MAX_ATTEMPTS`: this is the
+   call allowed to fail open, the generation call after it is not, and both draw on one
+   account-level token bucket. Retrying the call that may fail would make the throttle the
+   querent actually sees more likely, and the deadline cannot prevent that — it bounds how long
+   a failure costs, not how much of the budget it spends. The accepted classification is
+   aggregate: a mode, ordered concerns, life domains, and a time horizon.
 2. The generation call, whose prompt the mode selects:
 
 | Mode | Prompt | Output |
@@ -241,7 +245,10 @@ returning safe 400/503 errors and never falling back to an old bundle or the loc
 ### Response contract
 
 `ReadingResponse` gains an optional `facets` array of `{ id, label, text }`, present only for a
-faceted reading that produced at least one line. Existing clients keep working unchanged:
+faceted reading that produced at least one line. `label` is a short noun phrase safe to show the
+querent, and the validator is what keeps that promise: a label over 80 characters or a concern
+over 300 rejects the whole analysis, so the chain falls open rather than publishing a paragraph
+as a label. Nothing downstream re-checks either field. Existing clients keep working unchanged:
 `summary` is still the first line, and `positions[0].text` carries the facet texts joined by a
 blank line.
 
@@ -268,7 +275,11 @@ A faceted generation that answered only some concerns keeps the concerns it answ
 unanswered concerns are dropped rather than padded with a canned line.
 
 Questions are capped at 1,000 characters and rejected with a `400` naming the field rather than
-truncated: a silently shortened question produces a reading that answers less than was asked.
+truncated: a silently shortened question produces a reading that answers less than was asked. The
+cap bounds the **trimmed** question, which is the string the request stores and the model sees, so
+surrounding whitespace never decides the outcome. The `400` body carries both `errors` and a
+`message` joining them, because a question the user typed is the first input to this route that a
+person can get wrong, and a bare status line tells them nothing.
 
 ### Evaluation, persistence, and logs
 

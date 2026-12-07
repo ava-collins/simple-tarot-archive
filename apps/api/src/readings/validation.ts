@@ -79,7 +79,7 @@ export function validateReadingRequest(input: unknown): ReadingValidationResult 
         errors.push('question must be a string when provided');
     } else if (
         typeof input.question === 'string' &&
-        input.question.length > MAX_QUESTION_CHARACTERS
+        input.question.trim().length > MAX_QUESTION_CHARACTERS
     ) {
         // Rejected, not truncated: a silently shortened question produces a reading that
         // answers less than was asked, with no signal to the user.

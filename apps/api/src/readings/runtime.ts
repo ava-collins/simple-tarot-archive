@@ -5,6 +5,7 @@ import { createExplicitRagReadingGenerator } from '../bedrock/explicit-rag-gener
 import type { ExplicitRagReadingGenerator } from '../bedrock/explicit-rag-types';
 import { createKnowledgeBaseRetriever } from '../bedrock/knowledge-base-retriever';
 import { createIntentAnalyzer } from '../intent/intent-analyzer';
+import { intentBedrockConfigFor } from '../intent/intent-bedrock-config';
 import { createComposerBundleLoader } from '../composer/bundle-loader';
 import type { ComposerRuntime } from '../composer/runtime';
 import { createComposerRuntime } from '../composer/runtime';
@@ -57,15 +58,19 @@ const defaultFactories: ReadingRuntimeFactories = {
             throw new BedrockGenerationUnavailableError();
         }
 
-        // One Converse client serves both calls of the chain; the intent call differs only
-        // in its per-call inference config and deadline.
+        // The two calls of the chain get separate clients so they hold separate retry
+        // budgets: the intent call may fail open, and must not spend attempts the
+        // generation call needs. See `intentBedrockConfigFor`.
         const converse = createConverseGenerator(config.bedrock);
+        const intentConverse = createConverseGenerator(
+            intentBedrockConfigFor(config.bedrock)
+        );
 
         return createExplicitRagReadingGenerator({
             converse,
             retriever: createKnowledgeBaseRetriever(config.bedrock),
             singleCard: createDeterministicSingleCardGenerator({
-                analyzer: createIntentAnalyzer({ converse }),
+                analyzer: createIntentAnalyzer({ converse: intentConverse }),
                 converse
             })
         });

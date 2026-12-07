@@ -3,6 +3,8 @@ import {
     INTENT_MODES,
     INTENT_SCHEMA_VERSION,
     INTENT_TIME_HORIZONS,
+    MAX_FACET_CONCERN_CHARACTERS,
+    MAX_FACET_LABEL_CHARACTERS,
     MAX_INTENT_FACETS,
     WILDCARD_INTENT_DOMAIN
 } from './constants';
@@ -84,6 +86,20 @@ const facetAt = (input: unknown, index: number): FacetResult => {
 
     if (!isNonEmptyString(input.concern)) {
         return { ok: false, reason: `facet ${position} has a blank concern` };
+    }
+
+    if (input.label.trim().length > MAX_FACET_LABEL_CHARACTERS) {
+        return {
+            ok: false,
+            reason: `facet ${position} has a label over ${MAX_FACET_LABEL_CHARACTERS} characters`
+        };
+    }
+
+    if (input.concern.trim().length > MAX_FACET_CONCERN_CHARACTERS) {
+        return {
+            ok: false,
+            reason: `facet ${position} has a concern over ${MAX_FACET_CONCERN_CHARACTERS} characters`
+        };
     }
 
     return {

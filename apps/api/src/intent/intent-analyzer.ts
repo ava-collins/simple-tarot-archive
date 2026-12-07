@@ -65,8 +65,8 @@ export function createIntentAnalyzer({
 
                 logInfo('Intent analysis accepted.', {
                     accepted: true,
-                    durationMs: generation.trace.durationMs,
                     domainCount: validation.value.domains.length,
+                    durationMs: generation.trace.durationMs,
                     facetCount: validation.value.facets.length,
                     mode: validation.value.mode,
                     requestId

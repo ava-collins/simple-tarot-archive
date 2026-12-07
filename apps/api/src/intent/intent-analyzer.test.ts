@@ -6,7 +6,6 @@ import type {
     GenerationPrompt
 } from '../bedrock/explicit-rag-types';
 import {
-    INTENT_DEADLINE_MS,
     INTENT_TEMPERATURE,
     MAX_INTENT_TOKENS
 } from './constants';
@@ -182,29 +181,8 @@ describe('createIntentAnalyzer', () => {
         }
 
         expect(outcome.reason).toContain('deadline');
-    });
-
-    it('defaults the deadline to INTENT_DEADLINE_MS', async () => {
-        const calls: Call[] = [];
-        const analyzer = createIntentAnalyzer({
-            converse: converseReturning(facetedOutput, calls),
-            logInfo: () => {}
-        });
-
-        await analyzer.analyze(question);
-
-        // AbortSignal.timeout exposes no duration, so assert the default reaches the
-        // signal by showing a 0ms deadline aborts immediately and the default does not.
-        const immediate = createIntentAnalyzer({
-            converse: converseReturning(facetedOutput, calls),
-            deadlineMs: INTENT_DEADLINE_MS,
-            logInfo: () => {}
-        });
-
-        await immediate.analyze(question);
-
-        expect(calls[0]?.options?.abortSignal?.aborted).toBe(false);
-        expect(calls[1]?.options?.abortSignal?.aborted).toBe(false);
+        // The configured deadline, not a fixed one, is what bounded the call.
+        expect(outcome.reason).toContain('5ms');
     });
 
     it('logs no question text, facet label, or concern text', async () => {

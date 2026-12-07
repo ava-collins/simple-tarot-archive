@@ -11,8 +11,28 @@ export const MAX_INTENT_TOKENS = 512;
 /** Classification wants repeatability, not the variety a reading wants. */
 export const INTENT_TEMPERATURE = 0.2;
 
-/** Bounds intent latency including SDK retries, which the abort cuts off. */
+/** Bounds how long the intent call may cost before it falls open. */
 export const INTENT_DEADLINE_MS = 4_000;
+
+/**
+ * The intent call gets its own retry budget, separate from generation's. It is allowed to
+ * fail open; the generation call after it is not, and both draw on one account-level
+ * Bedrock token bucket. Retrying the call that may fail would make the throttle the
+ * querent actually sees more likely, and the deadline cannot prevent that: it bounds how
+ * long a failure costs, not how much of the budget it spends.
+ */
+export const INTENT_MAX_ATTEMPTS = 1;
+
+/**
+ * `label` is published to the client as `facets[].label`, which the response contract
+ * calls a short noun phrase. Nothing downstream re-checks it, so the cap is what keeps
+ * that promise; an over-long one is rejected rather than truncated, and the reading
+ * falls open to today's two-line form.
+ */
+export const MAX_FACET_LABEL_CHARACTERS = 80;
+
+/** A restatement of one concern, not a retelling of the question. */
+export const MAX_FACET_CONCERN_CHARACTERS = 300;
 
 /**
  * `wildcard` is a question that is not a question: gibberish, a test string, a fragment

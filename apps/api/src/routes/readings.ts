@@ -93,7 +93,11 @@ export const createPostReadingHandler = ({
 
     if (!validation.ok) {
         res.status(400).json({
-            errors: validation.errors
+            errors: validation.errors,
+            // Clients read `message`; without one a question the user typed is rejected
+            // with a bare status line. Every reason is a static template, so none of
+            // them can echo request text back out.
+            message: validation.errors.join('; ')
         });
 
         return;

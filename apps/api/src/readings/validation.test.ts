@@ -112,6 +112,30 @@ describe('validateReadingRequest', () => {
         });
     });
 
+    it('measures the question cap against the value it stores', () => {
+        // The accepted request stores the trimmed question, so the cap must bound that
+        // same string: a full-length question typed with a trailing newline is 1,000
+        // characters to the model, not 1,001.
+        const result = validateReadingRequest(
+            singleCardRequestWith(`${'q'.repeat(MAX_QUESTION_CHARACTERS)}\n`)
+        );
+
+        expect(result.ok).toBe(true);
+    });
+
+    it('rejects a question over the cap even when padded with whitespace', () => {
+        const result = validateReadingRequest(
+            singleCardRequestWith(`  ${'q'.repeat(MAX_QUESTION_CHARACTERS + 1)}  `)
+        );
+
+        expect(result).toEqual({
+            ok: false,
+            errors: [
+                `question must be at most ${MAX_QUESTION_CHARACTERS} characters`
+            ]
+        });
+    });
+
     it('requires at least one reading item', () => {
         const result = validateReadingRequest({
             spread: 'celtic_cross',
