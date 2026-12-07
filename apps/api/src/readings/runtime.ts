@@ -48,7 +48,8 @@ const defaultFactories: ReadingRuntimeFactories = {
                 dataSourceId: config.composer.dataSourceId,
                 knowledgeBaseId: config.bedrock.knowledgeBaseId,
                 reader: createS3ArtifactReader({
-                    bucketName: config.composer.bucketName
+                    bucketName: config.composer.bucketName,
+                    region: config.bedrock.region
                 })
             })
         });

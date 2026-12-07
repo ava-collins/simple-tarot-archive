@@ -16,7 +16,18 @@ export type ComposerArtifactReader = {
 export type S3ArtifactReaderOptions = {
     bucketName: string;
     client?: S3ObjectClient;
+    /**
+     * Required rather than left to the SDK's ambient resolution. The corpus bucket lives
+     * in the Bedrock region, which need not be the region a caller's profile or
+     * environment resolves to; a client built without one reaches the wrong endpoint and
+     * S3 answers PermanentRedirect, which the composer can only surface as a 503.
+     */
+    region: string;
 };
+
+/** The client the reader builds when a caller injects none. */
+export const defaultS3Client = (region: string): S3ObjectClient =>
+    new S3Client({ region });
 
 const asUnavailable = (error: unknown): ComposerUnavailableError =>
     error instanceof ComposerUnavailableError
@@ -59,7 +70,8 @@ const combineChunks = (chunks: Uint8Array[], totalBytes: number): Uint8Array => 
 
 export function createS3ArtifactReader({
     bucketName,
-    client = new S3Client({})
+    region,
+    client = defaultS3Client(region)
 }: S3ArtifactReaderOptions): ComposerArtifactReader {
     return {
         async readObject(key: string, maximumBytes: number): Promise<Uint8Array> {
