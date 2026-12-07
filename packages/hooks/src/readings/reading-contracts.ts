@@ -21,16 +21,34 @@ export type ReadingPositionResponse = ReadingItem & {
     text: string;
 };
 
+/**
+ * Mirrors the API's `IntentMode`. Duplicated rather than imported: this package has no
+ * dependency on `apps/api`, as the rest of this file's narrowed duplicates show.
+ */
+export type IntentMode = 'guidance' | 'faceted' | 'wildcard';
+
+/** One answered concern of a faceted reading, in the order the question raised them. */
+export type ReadingFacet = {
+    id: string;
+    label: string;
+    text: string;
+};
+
 export type ReadingResponse = {
     readingId: string;
     spread: string;
     summary: string;
     positions: ReadingPositionResponse[];
+    /** Present only for a faceted single-card reading that produced at least one line. */
+    facets?: ReadingFacet[];
     citations: ReadingCitation[];
     metadata: {
         mode: 'local' | 'bedrock';
         itemCount: number;
         modelId?: string;
+        intentMode?: IntentMode;
+        intentFacetCount?: number;
+        intentFallback?: true;
     };
 };
 

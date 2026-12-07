@@ -3,6 +3,7 @@ import type { ComposedReadingContext } from '../composer/contracts';
 import { ComposerUnavailableError } from '../composer/errors';
 import type { ComposerRuntime } from '../composer/runtime';
 import type { BedrockEvaluationTrace } from '../evaluations/contracts';
+import type { IntentAnalysis } from '../intent/contracts';
 import type {
     ComposerResponseMetadata,
     GeneratedReading,
@@ -13,6 +14,8 @@ import { mapGeneratedReadingResponse } from './response-mapper';
 
 export type ReadingGenerationExecution = {
     generated: GeneratedReading;
+    /** Present only when the generator ran the intent chain and it succeeded. */
+    intent?: IntentAnalysis;
     trace?: BedrockEvaluationTrace;
 };
 
@@ -26,6 +29,7 @@ export type ReadingExecution = {
     composerMetadata: ComposerResponseMetadata;
     context?: ComposedReadingContext;
     generated: GeneratedReading;
+    intent?: IntentAnalysis;
     reading: ReadingResponse;
     trace?: BedrockEvaluationTrace;
 };
@@ -88,16 +92,22 @@ export function createReadingExecutor({
 
                 composerMetadata = metadataFor(composerMode, context);
                 const generation = await generate(request, context, requestId);
+                // The executor, not the generator, owns the mapper call, so the intent has
+                // to travel out of generation to reach the response it shapes.
                 const reading = mapGeneratedReadingResponse(
                     request,
                     generation.generated,
-                    composerMetadata
+                    composerMetadata,
+                    generation.intent
                 );
 
                 return {
                     composerMetadata,
                     ...(context === undefined ? {} : { context }),
                     generated: generation.generated,
+                    ...(generation.intent === undefined
+                        ? {}
+                        : { intent: generation.intent }),
                     reading,
                     ...(generation.trace === undefined
                         ? {}

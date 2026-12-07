@@ -1,3 +1,5 @@
+import type { IntentMode } from '../intent/contracts';
+
 export type ReadingItem = {
     cardIndex: number;
     cardName: string;
@@ -32,16 +34,32 @@ export type ComposerResponseMetadata = {
     wholeSpreadCount?: number;
 };
 
+/** One answered concern of a faceted reading, in the order the question raised them. */
+export type ReadingFacet = {
+    id: string;
+    label: string;
+    text: string;
+};
+
 export type ReadingResponse = {
     readingId: string;
     spread: string;
     summary: string;
     positions: ReadingPositionResponse[];
+    /** Present only for a faceted single-card reading that produced at least one line. */
+    facets?: ReadingFacet[];
     citations: ReadingCitation[];
+    /**
+     * Every intent field is optional: this metadata is shared by Celtic Cross, schema 1,
+     * and local mode, and is read back from every reading already in DynamoDB.
+     */
     metadata: ComposerResponseMetadata & {
         mode: 'local' | 'bedrock';
         itemCount: number;
         modelId?: string;
+        intentMode?: IntentMode;
+        intentFacetCount?: number;
+        intentFallback?: true;
     };
 };
 

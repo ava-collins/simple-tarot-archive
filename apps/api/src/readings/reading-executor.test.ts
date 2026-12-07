@@ -6,6 +6,7 @@ import {
     sanitizedSingleCardRequest
 } from '../composer/test-fixture';
 import type { ExplicitRagEvaluationTrace } from '../evaluations/contracts';
+import type { IntentAnalysis } from '../intent/contracts';
 import type { GeneratedReading } from './contracts';
 import {
     ReadingExecutionError,
@@ -164,5 +165,44 @@ describe('createReadingExecutor', () => {
                 wholeSpreadCount: context.wholeSpreadResults.length
             }
         });
+    });
+    it('carries a generated intent to the mapper and onto the execution', async () => {
+        const intent: IntentAnalysis = {
+            domains: ['work'],
+            facets: [
+                {
+                    concern: 'The querent fears their position will end.',
+                    id: 'facet-1',
+                    label: 'Losing the job'
+                }
+            ],
+            mode: 'faceted',
+            schemaVersion: 1,
+            timeHorizon: 'near-term'
+        };
+        const executor = createReadingExecutor({
+            composerMode: 'disabled',
+            generate: vi.fn().mockResolvedValue({ generated, intent })
+        });
+
+        const execution = await executor.execute(sanitizedSingleCardRequest);
+
+        expect(execution.intent).toEqual(intent);
+        expect(execution.reading.facets).toEqual([
+            { id: 'facet-1', label: 'Losing the job', text: 'Card meaning.' }
+        ]);
+        expect(execution.reading.metadata.intentMode).toBe('faceted');
+    });
+
+    it('omits intent from the execution when generation supplies none', async () => {
+        const executor = createReadingExecutor({
+            composerMode: 'disabled',
+            generate: vi.fn().mockResolvedValue({ generated })
+        });
+
+        const execution = await executor.execute(sanitizedSingleCardRequest);
+
+        expect('intent' in execution).toBe(false);
+        expect(execution.reading.facets).toBeUndefined();
     });
 });

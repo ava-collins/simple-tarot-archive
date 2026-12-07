@@ -1,6 +1,8 @@
+import type { IntentAnalysis } from '../intent/contracts';
 import {
     ComposerResponseMetadata,
     GeneratedReading,
+    ReadingFacet,
     ReadingRequest,
     ReadingResponse
 } from './contracts';
@@ -21,25 +23,60 @@ const readingIdFor = (
 ): string =>
     `${mode}-${request.spread}-${request.items.map(item => item.cardIndex).join('-')}`;
 
+/**
+ * Pairs the lines after the summary with the analysed facets by position, keeping only the
+ * pairs the model actually answered. A facet with no line is dropped rather than padded: a
+ * canned sentence under a concern the querent raised reads worse than no line at all.
+ */
+const facetsFrom = (
+    intent: IntentAnalysis | undefined,
+    positionLines: string[]
+): ReadingFacet[] =>
+    intent?.mode === 'faceted'
+        ? intent.facets.flatMap((facet, index) => {
+              const text = positionLines[index];
+
+              return text === undefined
+                  ? []
+                  : [{ id: facet.id, label: facet.label, text }];
+          })
+        : [];
+
+const intentMetadataFor = (intent?: IntentAnalysis) =>
+    intent === undefined
+        ? {}
+        : {
+              // The analysed count, not the mapped one: a dropped facet is still a concern
+              // the querent raised, and the gap is what makes the drop measurable.
+              intentFacetCount: intent.facets.length,
+              intentMode: intent.mode
+          };
+
 export function mapGeneratedReadingResponse(
     request: ReadingRequest,
     generated: GeneratedReading,
-    composerMetadata: ComposerResponseMetadata = DISABLED_COMPOSER_METADATA
+    composerMetadata: ComposerResponseMetadata = DISABLED_COMPOSER_METADATA,
+    intent?: IntentAnalysis
 ): ReadingResponse {
     const lines = nonEmptyLines(generated.text);
     const [summary = '', ...positionLines] = lines;
+    // Facets only reshape a single-card reading; every other spread's lines belong to cards.
+    const facets =
+        request.items.length === 1 ? facetsFrom(intent, positionLines) : [];
+    const facetTexts = facets.map(facet => facet.text).join('\n\n');
 
     return {
         readingId: readingIdFor(request, generated.mode),
         spread: request.spread,
         summary,
+        ...(facets.length === 0 ? {} : { facets }),
         positions: request.items.map((item, index) => ({
             cardIndex: item.cardIndex,
             cardName: item.cardName,
             position: item.position,
             reversed: item.reversed,
             text:
-                positionLines[index] ??
+                (facets.length === 0 ? positionLines[index] : facetTexts) ??
                 `${item.cardName} ${item.reversed ? 'reversed' : 'upright'} in ${
                     item.position
                 }.`
@@ -49,7 +86,8 @@ export function mapGeneratedReadingResponse(
             ...composerMetadata,
             itemCount: request.items.length,
             mode: generated.mode,
-            ...(generated.modelId ? { modelId: generated.modelId } : {})
+            ...(generated.modelId ? { modelId: generated.modelId } : {}),
+            ...intentMetadataFor(intent)
         }
     };
 }
