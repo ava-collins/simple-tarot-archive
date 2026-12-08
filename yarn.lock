@@ -221,6 +221,24 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@aws-sdk/client-cloudformation@npm:3.1075.0":
+  version: 3.1075.0
+  resolution: "@aws-sdk/client-cloudformation@npm:3.1075.0"
+  dependencies:
+    "@aws-crypto/sha256-browser": "npm:5.2.0"
+    "@aws-crypto/sha256-js": "npm:5.2.0"
+    "@aws-sdk/core": "npm:^3.974.23"
+    "@aws-sdk/credential-provider-node": "npm:^3.972.58"
+    "@aws-sdk/types": "npm:^3.973.13"
+    "@smithy/core": "npm:^3.24.6"
+    "@smithy/fetch-http-handler": "npm:^5.4.6"
+    "@smithy/node-http-handler": "npm:^4.7.6"
+    "@smithy/types": "npm:^4.14.3"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/429bb63c8e571e2a9cf9d2aa0c038b9104e19eee8358e6f55ef7bd0e5c5ea5678fe496b0d7ba7287cf0dd8ccd212b08e8ded825a60ededb9d4777a6cc2845fe6
+  languageName: node
+  linkType: hard
+
 "@aws-sdk/client-dynamodb@npm:3.1075.0":
   version: 3.1075.0
   resolution: "@aws-sdk/client-dynamodb@npm:3.1075.0"
@@ -8944,6 +8962,7 @@ __metadata:
   dependencies:
     "@aws-sdk/client-bedrock-agent-runtime": "npm:3.1075.0"
     "@aws-sdk/client-bedrock-runtime": "npm:3.1075.0"
+    "@aws-sdk/client-cloudformation": "npm:3.1075.0"
     "@aws-sdk/client-dynamodb": "npm:3.1075.0"
     "@aws-sdk/client-s3": "npm:3.1075.0"
     "@aws-sdk/lib-dynamodb": "npm:3.1075.0"
