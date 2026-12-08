@@ -227,4 +227,12 @@ yarn workspace api test
 yarn workspace api build-types
 yarn api:build
 yarn api:dev
+yarn verify
+yarn verify:live
 ```
+
+`yarn verify` (from the repository root) is the offline gate: build, lint, every workspace's tests
+and a coverage guard. `yarn verify:live` spends real Bedrock money against the dev stack and needs
+AWS credentials; it runs twelve readings by default. Do not run it casually, and see
+[Verification Harness](../../docs/verification-harness.md) for the exit statuses, the verdict file
+and what it cannot measure.

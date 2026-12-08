@@ -357,7 +357,8 @@ the user-facing history screen unless product requirements change.
 
 ## Verification Commands
 
-Use focused tests after edits:
+Use focused tests while you are still editing. They are a fast loop, not the gate: `build-types`
+does not lint, and each command covers one workspace.
 
 ```sh
 yarn workspace api test
@@ -367,6 +368,10 @@ yarn workspace infra build-types
 yarn workspace tarot test
 yarn workspace tarot build-types
 ```
+
+Before declaring the change done, run `yarn verify` from the repository root and read its exit
+status unpiped. It is the gate; a per-workspace command never ends a change. See
+[Verification Harness](../../../docs/verification-harness.md#yarn-verify).
 
 Infrastructure synth requires an explicit environment and its matching real
 config file, for example:
