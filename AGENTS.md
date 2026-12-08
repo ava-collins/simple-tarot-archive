@@ -25,6 +25,9 @@ apps/tarot ── REST ──> apps/api ──> Bedrock (composer context + KB R
 
 Scripts live in each `package.json`. The ones with non-obvious behavior:
 
+- `yarn verify` is the gate to run before declaring any change done: `yarn build` and `yarn test`
+  together, plus a check that no suite has dropped out of the run. Run it unpiped. A per-workspace
+  command never ends a change; see `docs/verification-harness.md`.
 - `yarn build` is the typecheck gate: lint, then `build-types` in every workspace.
 - `yarn test` runs every workspace suite; `packages/ui` has none, so verify UI work
   in Storybook (`yarn storybook`).

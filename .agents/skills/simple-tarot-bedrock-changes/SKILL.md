@@ -55,7 +55,10 @@ Done when every contract above is unchanged, or its change has an approved desig
 
 ## 4. Verify
 
-Run the commands for every touched area:
+Run the commands for every touched area while you edit. They are the fast loop and they are
+partial: `build-types` does not lint, so a per-workspace pass can hide an ESLint error that
+`yarn build` would have failed on, and a per-workspace suite proves nothing about the others.
+
 
 | Area | Commands |
 |---|---|
@@ -64,7 +67,11 @@ Run the commands for every touched area:
 | Mobile reading history | `yarn workspace tarot test` and `yarn workspace tarot build-types` |
 | Docs only | `git diff --check` |
 
-Done when every listed command passes.
+Done when every listed command passes **and `yarn verify` exits 0**. `yarn verify` is the gate: it
+runs `yarn build` (lint, then `build-types` in every workspace) and `yarn test`, and it checks that
+no suite has dropped out of the run. Run it unpiped; a `| tail` or `| head` reports the pager's exit
+status instead. A per-workspace command never ends a change. See
+[Verification Harness](../../../docs/verification-harness.md#yarn-verify).
 
 ## 5. Update the docs
 

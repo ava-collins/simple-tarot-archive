@@ -26,6 +26,8 @@
         "release": "yarn workspaces foreach -A --exclude simpletarot run semantic-release -e semantic-release-monorepo",
         "storybook-static": "npx http-server -S true -C ./ssl/development/cert.pem -K ./ssl/development/key.pem ./packages/ui/storybook-static",
         "storybook": "yarn workspace @simpletarot/ui storybook",
+        "verify:live": "yarn workspace api verify:live",
+        "verify": "node scripts/verify.mjs",
         "knip": "knip"
     },
     "resolutions": {

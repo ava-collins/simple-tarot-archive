@@ -49,5 +49,7 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v58.0.0/ before 
 
 ## Verify
 
-`yarn workspace tarot test` and `yarn workspace tarot build-types`; `yarn ios` builds and
-runs the app in the iOS simulator.
+`yarn workspace tarot test` and `yarn workspace tarot build-types` are the fast loop while you edit.
+`build-types` does not lint, so they are not the gate: before declaring a change done, run `yarn verify`
+from the repository root (see `docs/verification-harness.md`). `yarn ios` builds and runs the app in
+the iOS simulator.

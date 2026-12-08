@@ -1,0 +1,29 @@
+name: Verify
+
+on:
+    pull_request:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    verify:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v5
+              with:
+                  fetch-depth: 0
+            - uses: actions/setup-node@v5
+              with:
+                  node-version: 24
+                  package-manager-cache: false
+            - name: Prepare Yarn
+              run: |
+                corepack enable
+                corepack prepare yarn@4.15.0 --activate
+            - run: yarn install --immutable
+              working-directory: .
+            - name: Verify
+              run: yarn verify
+              working-directory: .

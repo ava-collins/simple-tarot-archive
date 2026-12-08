@@ -490,12 +490,21 @@ stage path unless CloudFormation outputs one.
 
 ## Verification Commands
 
+While editing, the per-workspace commands are a fast loop. They are partial: `build-types` does not
+lint, so a clean per-workspace run can hide an ESLint error that `yarn build` fails on.
+
 ```sh
 yarn workspace api test
 yarn workspace api build-types
 yarn workspace infra test
 yarn workspace infra build-types
 ```
+
+Before declaring a change done, run `yarn verify` from the repository root and read its exit status
+unpiped. It runs `yarn build` and `yarn test` together and checks that no suite has dropped out of
+the run; a per-workspace command never ends a change. See
+[Verification Harness](verification-harness.md#yarn-verify). The live Bedrock check described there
+is a separate, paid measurement and is not part of the gate.
 
 Infrastructure synth requires an explicit environment and its populated
 matching config file. For dev:

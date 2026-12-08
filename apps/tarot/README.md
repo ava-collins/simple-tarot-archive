@@ -177,6 +177,11 @@ yarn workspace tarot build-types
 yarn lint
 ```
 
+These are the fast loop while you edit. Before declaring a change done, run `yarn verify`
+from the repository root: it reads each gate's exit status from the process itself, so a
+partial command cannot stand in for it. See
+[Verification Harness](../../docs/verification-harness.md).
+
 Tests cover the API config reader, the Cognito config and password-auth
 clients, token storage, the readings and avatars API modules, and the
 `EXPO_PUBLIC_*` read rule (`src/config/env-access.test.ts`); `scripts/` holds the

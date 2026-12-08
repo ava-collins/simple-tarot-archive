@@ -153,6 +153,10 @@ dist
 *storybook.log
 storybook-static
 
+# Live verification verdict files. Machine-readable output of `yarn verify:live`,
+# written per run and never committed.
+apps/api/.verification/
+
 # Generated Bedrock corpus artifacts
 apps/api/corpus/generated/
 apps/api/corpus/compiled/

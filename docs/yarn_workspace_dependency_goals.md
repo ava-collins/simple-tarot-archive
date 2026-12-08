@@ -103,6 +103,12 @@ yarn workspace infra cdk synth
 Use targeted commands when changing only one workspace. Use the full set before
 larger dependency or architecture changes.
 
+These are the fast loop, not the gate: they typecheck three workspaces and run one
+workspace's tests, so a dependency change that breaks `api`, `@simpletarot/hooks` or
+`@simpletarot/cards` passes all of them. Before declaring a dependency change done, run
+`yarn verify` from the repository root, which lints, typechecks every workspace and runs
+every suite. See [Verification Harness](verification-harness.md).
+
 ## Expected Warning Posture
 
 The desired long-term state is that Yarn install warnings are either eliminated
