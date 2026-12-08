@@ -286,7 +286,7 @@ The file is one JSON object:
 - `startedAt`, `finishedAt`, `baseUrl`, `stackName`, `corpusVersion`, `runs`;
 - `cases`: one record per reading, in the order sent, each with `caseId`, `expected`, `signal`
   (a reading signal, or `infrastructure`), and where available `detail`, `intentMode`,
-  `intentFacetCount`, `facetCount` and `httpStatus`;
+  `intentFacetCount`, `facetCount`, `httpStatus` and `reading`;
 - `result`: the bounds evaluation alone. `verdict` (`pass`, `fail` or `inconclusive`), `graded`,
   `infrastructure`, `counts` and `rates` per signal, `bounds`, and `violations`;
 - `runOutcome`: what the run as a whole concluded and exited with. `status` (`pass`, `violation` or
@@ -298,8 +298,23 @@ The file is one JSON object:
 
 The shape is `VerdictFile` in
 [`verdict-record.ts`](../apps/api/scripts/verification/verdict-record.ts). Case records are built
-from an allowlist of fields: reading text, summary, facet text, citations and `metadata.modelId`
-are never copied.
+from an allowlist of fields, copied one at a time: citations and `metadata.modelId` are never
+copied, and nothing is spread, so a field the response gains later cannot arrive here with it.
+
+**`reading` is the one field that carries reading text, and only for a reading that failed.** A
+case that graded `ok` has none. A case that graded anything else carries `reading.summary` and
+`reading.facets` — the mapped facets as the response returned them, `id`, `label` and `text` each,
+in order. The facet list is all or nothing: a ragged list is what earns `malformed`, and `detail`
+describes it rather than the file reproducing the entries that happened to be well formed.
+
+Two consequences:
+
+- **A passing run's file holds no reading text. A failing run's file holds the readings that
+  failed.** That text is model prose grounded in the private corpus, so a failing verdict file is
+  not safe to paste into an issue, a pull request or a chat without reading it first. The directory
+  is git-ignored, which stops it being committed, not shared.
+- **The counts alone cannot diagnose a partial collapse, which is why this field exists.** See
+  [Reading a failing run](#reading-a-failing-run).
 
 **The file is redacted, and that is load-bearing.** The inference profile ARN embeds the AWS
 account id, is carried in every response, and is logged by the API on every Bedrock call. Every
@@ -310,6 +325,8 @@ inherited. Nothing here offers a way around either.
 **The redactor is two patterns wide.** It replaces AWS ARNs and bare 12-digit account ids, such as
 `123456789012`, and nothing else. Anything secret that is not one of those is unprotected by
 construction, so the verdict file must never be fed a new field without asking what redacts it.
+For `reading`, the answer is those same two patterns and nothing more, which is why the point above
+stands: the sweep stops an ARN reaching the file, and does not make reading text safe to share.
 
 **The limit applies to the printed child tail, which is the larger surface.** When a run aborts or
 does not pass, the driver prints the last forty lines of the spawned API's output on stderr, through
@@ -321,6 +338,41 @@ matters more on the louder surface. The whole-branch review found no live path t
 value (the API's error middleware redacts headers and restricts the AWS error fields it logs); that
 is the absence of a known path, not a guarantee. Treat a pasted run log as containing whatever the
 API logged.
+
+## Reading a failing run
+
+The signal names what went wrong. It does not say what to change, and for `partial-collapse` the
+counts alone cannot tell you, because two different faults produce the same numbers.
+
+`facetsFrom` in [`response-mapper.ts`](../apps/api/src/readings/response-mapper.ts) pairs the lines
+after the summary with the analysed facets **by position**, and drops a facet with no line. So
+`intentFacetCount: 3, facetCount: 2` means the generation returned three non-empty lines where four
+were asked for, and that happens two ways:
+
+- **A concern went unanswered.** The first two lines answer the first two concerns, the third
+  concern has no line and is dropped. The two labels that survive are correct; one concern is
+  missing from the reading with nothing marking its absence.
+- **Two concerns were answered in one line.** Every later answer shifts up by one position, so a
+  surviving facet carries a *label* for one concern above *text* about another, and the tail facet
+  is still dropped. This is the worse fault: not a gap, a mislabelled answer.
+
+The grader cannot distinguish them — it is structural and never reads the text (see
+[The five signals and their bounds](#the-five-signals-and-their-bounds)). `reading` is what
+distinguishes them. Read `reading.summary` first: the merge can be into line one, in which case
+every facet is shifted and the summary is carrying an answer. Then read each `reading.facets` entry
+and ask whether its `text` answers the concern its `label` names.
+
+**The same reading applies to a pass.** A run where the model answers every concern with three
+restatements of the whole question grades `ok` on every case, because three lines is three lines.
+Nothing in this harness measures whether the facets say different things.
+
+**Fixing before reading risks trading a visible fault for an invisible one.** The grader counts
+facets, so filler satisfies it: an instruction that makes the model emit the missing line will turn
+the run green whether the line answers the concern or pads it. Read the text, decide which of the
+two faults you have, then change the prompt in
+[`prompt-builder.ts`](../apps/api/src/composer/prompt-builder.ts) — where
+`FACETED_SINGLE_CARD_SYSTEM_PROMPT` already forbids both joining concerns into one line and
+stretching the card to cover a concern it cannot speak to.
 
 ## AWS prerequisites and cost
 

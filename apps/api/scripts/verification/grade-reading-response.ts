@@ -1,5 +1,6 @@
 import { INTENT_MODES } from '../../src/intent/constants';
 import type { IntentMode } from '../../src/intent/contracts';
+import type { ReadingFacet } from '../../src/readings/contracts';
 import type { Grade } from './contracts';
 
 const malformed = (detail: string): Grade => ({ signal: 'malformed', detail });
@@ -13,7 +14,13 @@ const isNonEmptyString = (value: unknown): value is string =>
 const isIntentMode = (value: unknown): value is IntentMode =>
     INTENT_MODES.some((mode) => mode === value);
 
-const isFacet = (value: unknown): boolean =>
+/**
+ * Exported because the verdict record reproduces facet text and must copy only a list this
+ * grader would accept. The two have to agree on what a complete facet is: were they to
+ * drift, a list graded `malformed` here could still be written into the verdict file as
+ * though it had arrived sound.
+ */
+export const isCompleteFacet = (value: unknown): value is ReadingFacet =>
     isRecord(value) &&
     isNonEmptyString(value.id) &&
     isNonEmptyString(value.label) &&
@@ -51,7 +58,7 @@ export function gradeReadingResponse(body: unknown, expected: IntentMode): Grade
     }
 
     if (facets !== undefined) {
-        if (!Array.isArray(facets) || !facets.every(isFacet)) {
+        if (!Array.isArray(facets) || !facets.every(isCompleteFacet)) {
             return malformed('The response facets are not a list of complete facets.');
         }
 

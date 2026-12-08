@@ -3,7 +3,9 @@ import type { BoundsVerdict } from './evaluate-bounds';
 import {
     facetedReading,
     facetedReadingWithProfileArn,
-    partialCollapseReading
+    fullCollapseReading,
+    partialCollapseReading,
+    partialCollapseReadingWithArnInFacetText
 } from './response-fixtures';
 import {
     buildVerdictFile,
@@ -22,7 +24,7 @@ describe('verdictCaseRecordFrom', () => {
         expect(JSON.stringify(record)).not.toMatch(/arn:aws/);
         expect(record).not.toHaveProperty('modelId');
     });
-    it('carries no reading text', () => {
+    it('carries no reading text for a reading that graded ok', () => {
         const record = verdictCaseRecordFrom(
             { kind: 'graded', caseId: 'faceted-1', grade: { signal: 'ok' } },
             'faceted',
@@ -33,6 +35,89 @@ describe('verdictCaseRecordFrom', () => {
         expect(serialized).not.toContain(
             facetedReading.facets?.[0]?.text ?? 'facet text'
         );
+        expect(record).not.toHaveProperty('reading');
+    });
+    it('records the summary and the mapped facets for a partial collapse', () => {
+        const record = verdictCaseRecordFrom(
+            {
+                kind: 'graded',
+                caseId: 'faceted-1',
+                grade: { signal: 'partial-collapse' }
+            },
+            'faceted',
+            partialCollapseReading
+        );
+        // Exact, and in order: the mapper pairs lines with analysed facets by position, so
+        // which text sits under which label is the whole diagnosis. A set comparison or a
+        // `toMatchObject` on the first entry would not see a shift.
+        expect(record.reading).toEqual({
+            summary: 'A hopeful opening.',
+            facets: [
+                { id: 'work', label: 'Work', text: 'Take the offer slowly.' },
+                { id: 'money', label: 'Money', text: 'Hold your reserves.' }
+            ]
+        });
+    });
+    it('records the collapsed paragraph of a full collapse, which has no facets left', () => {
+        const record = verdictCaseRecordFrom(
+            {
+                kind: 'graded',
+                caseId: 'faceted-1',
+                grade: { signal: 'full-collapse' }
+            },
+            'faceted',
+            fullCollapseReading
+        );
+        expect(record.reading).toEqual({
+            summary: 'One paragraph holding the summary and every concern.'
+        });
+    });
+    it('copies only id, label and text out of a facet', () => {
+        const record = verdictCaseRecordFrom(
+            {
+                kind: 'graded',
+                caseId: 'faceted-1',
+                grade: { signal: 'partial-collapse' }
+            },
+            'faceted',
+            {
+                summary: 'A hopeful opening.',
+                facets: [
+                    {
+                        id: 'work',
+                        label: 'Work',
+                        text: 'Take the offer slowly.',
+                        promptEcho: 'a field the response gained later'
+                    }
+                ],
+                metadata: { intentFacetCount: 3, intentMode: 'faceted' }
+            }
+        );
+        expect(record.reading?.facets).toEqual([
+            { id: 'work', label: 'Work', text: 'Take the offer slowly.' }
+        ]);
+    });
+    it('records no facets when one entry is not a complete facet', () => {
+        const record = verdictCaseRecordFrom(
+            { kind: 'graded', caseId: 'faceted-1', grade: { signal: 'malformed' } },
+            'faceted',
+            {
+                summary: 'A hopeful opening.',
+                facets: [{ id: 'work', label: 'Work', text: 'Take the offer slowly.' }, 7],
+                metadata: { intentFacetCount: 3, intentMode: 'faceted' }
+            }
+        );
+        // All or nothing: a ragged list is what `detail` describes, and reproducing the
+        // entries that happen to be well formed would misreport which ones arrived.
+        expect(record.reading).toEqual({ summary: 'A hopeful opening.' });
+    });
+    it('records no reading for an infrastructure case, which has no body at all', () => {
+        const record = verdictCaseRecordFrom(
+            { kind: 'infrastructure', caseId: 'faceted-4', status: 503 },
+            'faceted',
+            undefined
+        );
+        expect(record).not.toHaveProperty('reading');
     });
     it('records both facet counts so a partial collapse is readable', () => {
         const record = verdictCaseRecordFrom(
@@ -125,6 +210,49 @@ const secretFreeVerdictInput: VerdictFile = {
     runOutcome: { exitCode: 0, status: 'pass' }
 };
 
+/**
+ * Reading text is the deepest strings the file carries, and the only ones not chosen by the
+ * driver. These two fixtures are what hold the sweep to that depth.
+ */
+const verdictInputWithArnBearingFacetText: VerdictFile = {
+    ...secretFreeVerdictInput,
+    cases: [
+        {
+            caseId: 'faceted-1',
+            expected: 'faceted',
+            signal: 'partial-collapse',
+            intentMode: 'faceted',
+            intentFacetCount: 3,
+            facetCount: 2,
+            reading: {
+                summary: partialCollapseReadingWithArnInFacetText.summary,
+                facets: partialCollapseReadingWithArnInFacetText.facets ?? []
+            }
+        }
+    ]
+};
+
+const secretFreeVerdictInputWithReading: VerdictFile = {
+    ...secretFreeVerdictInput,
+    cases: [
+        {
+            caseId: 'faceted-1',
+            expected: 'faceted',
+            signal: 'partial-collapse',
+            intentMode: 'faceted',
+            intentFacetCount: 3,
+            facetCount: 2,
+            reading: {
+                summary: 'A hopeful opening.',
+                facets: [
+                    { id: 'work', label: 'Work', text: 'Take the offer slowly.' },
+                    { id: 'money', label: 'Money', text: 'Hold your reserves.' }
+                ]
+            }
+        }
+    ]
+};
+
 describe('buildVerdictFile', () => {
     it('serializes with no arn and no account id anywhere', () => {
         expect(
@@ -144,6 +272,19 @@ describe('buildVerdictFile', () => {
         // while `redactStrings` can structurally reshape. This is the only check that it
         // does not, and the whole redaction design rests on it.
         expect(buildVerdictFile(secretFreeVerdictInput)).toEqual(secretFreeVerdictInput);
+    });
+    it('redacts an arn that reached a facet text', () => {
+        // The sweep is recursive, so this is not a new mechanism -- but reading text put a
+        // new, model-authored depth under `cases`, and the doc's rule is that no field
+        // enters this file without a test saying what redacts it. This is that test.
+        expect(
+            JSON.stringify(buildVerdictFile(verdictInputWithArnBearingFacetText))
+        ).not.toMatch(/arn:aws|\b\d{12}\b/);
+    });
+    it('changes nothing in a reading record that holds no secret', () => {
+        expect(buildVerdictFile(secretFreeVerdictInputWithReading)).toEqual(
+            secretFreeVerdictInputWithReading
+        );
     });
     it('carries the run outcome through, so the file says how the run exited', () => {
         expect(buildVerdictFile(verdictInputWithArnBearingCases).runOutcome).toEqual({

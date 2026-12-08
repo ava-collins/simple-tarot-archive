@@ -1,9 +1,29 @@
 import type { IntentMode } from '../../src/intent/contracts';
 import { INTENT_MODES } from '../../src/intent/constants';
+import type { ReadingFacet } from '../../src/readings/contracts';
 import { VERIFICATION_EXIT } from './constants';
 import type { ReadingSignal } from './contracts';
 import type { BoundsVerdict, CaseOutcome } from './evaluate-bounds';
+import { isCompleteFacet } from './grade-reading-response';
 import { redactSecrets } from './redact-secrets';
+
+/**
+ * What the model actually said, for a reading that did not grade `ok`.
+ *
+ * The counts say a facet was lost. Only the text says which one, and whether the facets that
+ * survived carry the answer that belongs under their label: `facetsFrom` in the response
+ * mapper pairs the lines after the summary with the analysed facets *by position* and drops
+ * the tail, so a reading that answered two concerns in one line shifts every later answer up
+ * under the wrong label and loses the last one. By count that is indistinguishable from a
+ * concern the model simply left unanswered, and it is the worse of the two. `summary` is here
+ * for the same reason: the merge can be into line one, which the facet list alone never shows.
+ *
+ * Both fields are optional because a `malformed` response need not carry either.
+ */
+export type VerdictReadingRecord = {
+    summary?: string;
+    facets?: ReadingFacet[];
+};
 
 export type VerdictCaseRecord = {
     caseId: string;
@@ -14,6 +34,7 @@ export type VerdictCaseRecord = {
     intentFacetCount?: number;
     facetCount?: number;
     httpStatus?: number;
+    reading?: VerdictReadingRecord;
 };
 
 /** The three terminal statuses a run can reach, named as the exit contract names them. */
@@ -87,10 +108,45 @@ function isIntentMode(value: unknown): value is IntentMode {
 }
 
 /**
+ * The summary and the mapped facets, named field by field. An allowlist like the record
+ * around it: `id`, `label` and `text` are copied one at a time rather than spread, so a facet
+ * that gains a field later cannot arrive here with it.
+ *
+ * The facet list is all or nothing. A list with one ragged entry is what earns a `malformed`
+ * grade, whose `detail` already describes it; reproducing the entries that happen to be well
+ * formed would misreport which ones the API actually returned, and the positions of what
+ * remained are the whole point of recording them.
+ */
+function readingRecordFrom(
+    body: Record<string, unknown>
+): VerdictReadingRecord | undefined {
+    const record: VerdictReadingRecord = {};
+
+    if (typeof body.summary === 'string') {
+        record.summary = body.summary;
+    }
+    if (Array.isArray(body.facets)) {
+        const facets = body.facets.filter(isCompleteFacet);
+
+        if (facets.length === body.facets.length) {
+            record.facets = facets.map(({ id, label, text }) => ({ id, label, text }));
+        }
+    }
+
+    return Object.keys(record).length === 0 ? undefined : record;
+}
+
+/**
  * Builds the per-case record by copying a fixed set of fields out of the response. This is an
  * allowlist: `metadata.modelId` is absent because it is never read, not because it is
- * stripped, so a field added to the response later cannot leak through here. No reading text,
- * summary, facet text or citations are copied either.
+ * stripped, so a field added to the response later cannot leak through here. Citations are
+ * never copied, and for a reading that graded `ok` neither is any reading text.
+ *
+ * A reading that graded anything else also carries its `summary` and mapped `facets`, under
+ * `reading`: the signal says a facet was lost, and only the text says which one. So a passing
+ * run's file holds no reading text and a failing run's file holds the readings that failed —
+ * which is the trade this makes, because that file is then no longer safe to paste anywhere.
+ * Every string in it still passes through `redactSecrets` in `buildVerdictFile`.
  */
 export function verdictCaseRecordFrom(
     outcome: CaseOutcome,
@@ -128,6 +184,15 @@ export function verdictCaseRecordFrom(
         }
     }
     record.facetCount = Array.isArray(body.facets) ? body.facets.length : 0;
+
+    if (outcome.grade.signal !== 'ok') {
+        const reading = readingRecordFrom(body);
+
+        if (reading !== undefined) {
+            record.reading = reading;
+        }
+    }
+
     return record;
 }
 

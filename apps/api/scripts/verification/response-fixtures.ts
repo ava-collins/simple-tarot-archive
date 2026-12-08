@@ -120,3 +120,22 @@ export const facetedReadingWithProfileArn: ReadingResponse = {
             'arn:aws:bedrock:us-east-2:123456789012:application-inference-profile/abc123'
     }
 };
+
+/**
+ * A partial collapse whose surviving facet text carries the inference profile ARN. Nothing in
+ * the live chain should put it there -- the generation prompt forbids naming machinery -- but
+ * the verdict file reproduces facet text for a case that did not grade `ok`, and this fixture
+ * is what pins the redaction sweep to that new depth. The id is the fake `123456789012`.
+ */
+export const partialCollapseReadingWithArnInFacetText: ReadingResponse = {
+    ...partialCollapseReading,
+    readingId: 'fixture-partial-collapse-arn-in-facet-text',
+    facets: [
+        {
+            id: 'work',
+            label: 'Work',
+            text: 'Take the offer slowly, says arn:aws:bedrock:us-east-2:123456789012:application-inference-profile/abc123.'
+        },
+        { id: 'money', label: 'Money', text: 'Hold your reserves.' }
+    ]
+};
