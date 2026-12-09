@@ -119,7 +119,7 @@ in the repository settings; see
 
 -   [TestFlight Release Operations](./docs/testflight_release_operations.md) — push the dev stack's values to the EAS `preview` environment, then run the manually started `testflight` workflow (checks, iOS build, TestFlight submit); runbook for build, signing and submit failures, and TestFlight rollback; commands in [Tarot App](./apps/tarot/README.md#testflight-builds)
 -   [Bedrock Corpus Operations](./docs/bedrock_corpus_operations.md) — public infrastructure boundary for the development selective data source; private activation and completed ingestion are prerequisites for useful [REST API](./apps/api/README.md#bedrock-mode) retrieval in `BEDROCK_RUNTIME_MODE=bedrock`
--   [Verification Harness](./docs/verification-harness.md) — `yarn verify`, the offline build/test gate and its workspace coverage guard, and `yarn verify:live`, the paid Bedrock check for facet collapse: the five signals and their bounds, exit statuses, the verdict file, AWS prerequisites and cost, and the required-status-check step that makes the pull request workflow a gate; commands in [REST API](./apps/api/README.md#commands)
+-   [Verification Harness](./docs/verification-harness.md) — `yarn verify`, the offline build/test gate and its workspace coverage guard, and `yarn verify:live`, the paid Bedrock check for facet collapse and card grounding: the signals and their bounds, exit statuses, the verdict file, AWS prerequisites and cost, and the required-status-check step that makes the pull request workflow a gate; commands in [REST API](./apps/api/README.md#commands)
 -   [Infrastructure Operations](./apps/infra/README.md#commands) — explicit CDK dev/prod environment selection, deployment, validation, and rollback
 
 ### Developer Workflow

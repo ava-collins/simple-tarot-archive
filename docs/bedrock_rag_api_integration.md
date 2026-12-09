@@ -151,6 +151,7 @@ Enabled development uses `apps/api/src/composer/prompt-builder.ts`, which orders
 - named positional relationships
 - whole-spread relationships
 - optional bounded retrieved themes
+- optional card questions, one per analysed concern, for faceted single-card readings only
 - optional intent analysis, for faceted and wildcard single-card readings only
 - user intent
 - response requirements
@@ -220,9 +221,24 @@ A request carrying a question makes **two** Converse calls:
 
 `guidance` deliberately carries no `<intent>` block, so its prompt is byte-identical to the
 no-question prompt and to the fail-open prompt below. Faceted and wildcard prompts receive an
-`<intent>` block after the card context. Its mode, domains, and horizon come from closed unions
-the validator enforces; concern labels and text are escaped as untrusted data, because they were
-derived from the querent's own input.
+`<intent>` block after the card context, carrying the mode, domains, and horizon, which come from
+closed unions the validator enforces.
+
+**A faceted prompt renders the concerns as questions about the card**, in a `<card-questions>`
+block placed immediately after the card context and before the `<intent>` block — one
+`<question id="facet-N">` per analysed concern, each of the form "What does *card* *orientation*
+mean for *label*? The querent's concern: *concern*". The card name and orientation are
+deterministic composed data and are rendered as they are; concern labels and text are escaped as
+untrusted data, because they were derived from the querent's own input.
+
+The concerns appear **only** as those questions. The `<intent>` block carries no `<facet>` entries,
+and that is the fix for a measured defect rather than a tidying: supplied as a bare list of
+concerns next to a card block, with every instruction about them sitting far from the only evidence
+that could ground them, the model answered the concerns as general advice and left the card out of
+every line but the summary. A reader giving the reading by hand asks the card each concern in turn
+— "what does this card mean when asking about job security?" — and the prompt now carries exactly
+those questions. See the design in the maintainer's agent-docs vault,
+`SIMPLE-TAROT/specs/2026-12-08-faceted-card-grounding-design.md`.
 
 `wildcard` is a question that is not a question — gibberish, a test string, a fragment with no
 discernible ask. Its reading names unknown forces at work rather than remarking on the question,

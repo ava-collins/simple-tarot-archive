@@ -22,6 +22,10 @@ them.
     no-question and fallback prompts.
   - Anything derived from the querent's question is untrusted: concern labels and text go
     through `bedrock/escape-prompt-data.ts`, as retrieved themes do.
+  - A faceted prompt renders each analysed concern as a question about the drawn card, in a
+    `<card-questions>` block placed immediately after the card context, and the `<intent>` block
+    carries no `<facet>` entries. The concerns reach the model only as questions about the card;
+    supplying them as a bare list is what produced facet answers that read as general advice.
 
 ## Intent
 

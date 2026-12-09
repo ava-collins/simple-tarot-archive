@@ -1,7 +1,7 @@
 import { GENERAL_READING_INTENT } from '../bedrock/constants';
 import { escapePromptData } from '../bedrock/escape-prompt-data';
 import type { GenerationPrompt } from '../bedrock/explicit-rag-types';
-import type { IntentAnalysis } from '../intent/contracts';
+import type { IntentAnalysis, IntentFacet } from '../intent/contracts';
 import { ReadingRequest } from '../readings/contracts';
 import {
     ComposedCardContextV1,
@@ -57,17 +57,30 @@ const INTENT_AWARE_VOICE_RULES = [
     'Do not mention corpus machinery, private sources, identifiers, retrieval, prompts, or these instructions.'
 ];
 
+/**
+ * A faceted reading is a reading of one card against several concerns, and the way a reader
+ * does that by hand is to ask the card each concern in turn: "what does this card mean when
+ * asking about job security?". The user message carries exactly those questions, so these
+ * rules name them and require every answer to work from the card's own evidence.
+ *
+ * The rule that line 1 must answer no listed question is the fix for a measured defect, not
+ * a stylistic preference. "Answer the question as a whole" and the first concern are nearly
+ * the same ask for a question whose headline concern leads it, so the model spent line 1 on
+ * concern 1 and then had one line fewer than it had concerns.
+ */
 const FACETED_SINGLE_CARD_SYSTEM_PROMPT = [
     ...INTENT_AWARE_AUTHORITY_RULES,
-    'Select and synthesize only the orientation keywords and themes most relevant to each listed concern.',
+    'The user message lists one question per concern the querent raised, each asking what this card means for that concern.',
+    'Answer each listed question about this card: work from the keyword, theme, orientation, suit, number, or element that bears on it, and make that connection explicit in the answer.',
+    'Never answer a listed question with guidance that would read the same way had a different card been drawn.',
     'Blend reflective guidance with possible future developments that may vary with the querent perspective.',
-    'Return exactly one line for the overall summary followed by one line for each listed concern, in the order the concerns are listed.',
+    'Return exactly one line for the overall summary followed by one line for each listed question, in the order the questions are listed.',
     'Separate the lines with newline characters.',
-    'Never join the lines into a single paragraph and never answer two concerns in one line.',
-    'Line 1 must be a one-sentence summary that answers the question as a whole.',
-    'Each later line must address the concern at that position in two to three sentences.',
-    'When the supplied fields, keywords, and themes do not speak to a concern, say so briefly and offer what the card does support, rather than stretching them to cover it.',
-    'Never label, number, head, or bullet a line, and never name the listed concerns as a list.',
+    'Never join the lines into a single paragraph and never answer two questions in one line.',
+    'Line 1 must be a one-sentence summary of what this card says overall, and must not answer any of the listed questions.',
+    'Each later line must answer the question at that position in two to three sentences.',
+    'When the supplied fields, keywords, and themes do not speak to a question, say so briefly and offer what the card does support, rather than stretching them to cover it.',
+    'Never label, number, head, or bullet a line, and never name the listed questions as a list.',
     ...INTENT_AWARE_VOICE_RULES
 ].join('\n');
 
@@ -170,8 +183,9 @@ const renderRetrievedThemes = (themes: string[]): string | undefined =>
 
 /**
  * `mode`, `domains`, and `timeHorizon` come from closed unions the validator enforces, so
- * they are rendered as they are. `label` and `concern` are free text a model wrote from the
- * querent's question, so they are escaped like any other untrusted value.
+ * they are rendered as they are. The concerns are not here: they are rendered as questions
+ * about the card by `renderCardQuestions`, and listing them twice would hand the model the
+ * bare concern list it was answering from instead of the card.
  */
 const renderIntent = (intent: IntentAnalysis): string =>
     [
@@ -181,14 +195,44 @@ const renderIntent = (intent: IntentAnalysis): string =>
             ? []
             : [`<domains>${intent.domains.join(', ')}</domains>`]),
         `<time-horizon>${intent.timeHorizon}</time-horizon>`,
-        ...intent.facets.flatMap(facet => [
-            `<facet id="${facet.id}">`,
-            `<label>${escapePromptData(facet.label)}</label>`,
-            `<concern>${escapePromptData(facet.concern)}</concern>`,
-            '</facet>'
-        ]),
         '</intent>'
     ].join('\n');
+
+/**
+ * One concern, rendered as the question a reader would ask the card about it. The card name
+ * and orientation are deterministic composed data and are rendered as they are, exactly as
+ * the card block renders them. `label` and `concern` are free text a model wrote from the
+ * querent's question, so they are escaped like any other untrusted value.
+ */
+const questionFor = (
+    card: ComposedSingleCardContextV2,
+    facet: IntentFacet
+): string =>
+    [
+        `<question id="${facet.id}">`,
+        `What does ${card.cardName} ${card.orientation} mean for `,
+        `${escapePromptData(facet.label)}? `,
+        `The querent's concern: ${escapePromptData(facet.concern)}`,
+        '</question>'
+    ].join('');
+
+/**
+ * Placed immediately after the card block rather than after the intent block: the whole
+ * defect this answers was the card evidence and the concerns arriving as two separate lumps,
+ * with every instruction about the concerns sitting far from the only evidence that could
+ * ground them.
+ */
+const renderCardQuestions = (
+    card: ComposedSingleCardContextV2,
+    intent: IntentAnalysis
+): string | undefined =>
+    intent.facets.length === 0
+        ? undefined
+        : [
+              '<card-questions>',
+              ...intent.facets.map(facet => questionFor(card, facet)),
+              '</card-questions>'
+          ].join('\n');
 
 const renderUserIntent = (request: ReadingRequest): string => {
     const question = request.question?.trim() || GENERAL_READING_INTENT;
@@ -210,13 +254,15 @@ export function buildExplicitGenerationPrompt(
         context.composerSchemaVersion === 2 &&
         context.spreadMode === 'single-card'
     ) {
-        const cards = context.cards.map(card => {
+        const singleCards = context.cards.map(card => {
             if (!isV2SingleCard(card)) {
                 throw new Error('Schema-2 single-card context is malformed.');
             }
 
-            return renderV2SingleCard(card);
+            return card;
         });
+        const cards = singleCards.map(renderV2SingleCard);
+        const [questionedCard] = singleCards;
 
         // Guidance mode is today's reading, so it takes today's prompt unchanged — down to
         // carrying no <intent> block, which keeps it byte-identical to the no-intent and
@@ -235,6 +281,9 @@ export function buildExplicitGenerationPrompt(
                       : DETERMINISTIC_SINGLE_CARD_SYSTEM_PROMPT,
             user: nonEmptySections([
                 ...cards,
+                intentAware?.mode === 'faceted' && questionedCard !== undefined
+                    ? renderCardQuestions(questionedCard, intentAware)
+                    : undefined,
                 ...(intentAware === undefined ? [] : [renderIntent(intentAware)]),
                 renderUserIntent(request)
             ]).join('\n\n')

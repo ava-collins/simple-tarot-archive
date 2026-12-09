@@ -59,12 +59,31 @@ export type RunOutcome = {
     couldNotEvaluate?: string;
 };
 
+/**
+ * The card every reading in the run was built from. A file whose purpose is judging whether
+ * a reading reflects a card has to say which card: before this, the card had to be inferred
+ * from `cardItemFrom` and the deck contract in `packages/cards/README.md`.
+ *
+ * `keywords` is the card's orientation keyword list — the only card-specific material the
+ * generation prompt carries, and so the vocabulary the `ungrounded-facet` signal is measured
+ * against. It is corpus content, which the verdict directory already holds now that failing
+ * readings record their text, and the directory is git-ignored.
+ */
+export type VerdictCard = {
+    cardIndex: number;
+    cardName: string;
+    position: string;
+    reversed: boolean;
+    keywords: string[];
+};
+
 export type VerdictFile = {
     startedAt: string;
     finishedAt: string;
     baseUrl: string;
     stackName: string;
     corpusVersion: string;
+    card: VerdictCard;
     runs: number;
     cases: VerdictCaseRecord[];
     result: BoundsVerdict;
@@ -140,13 +159,14 @@ function readingRecordFrom(
  * Builds the per-case record by copying a fixed set of fields out of the response. This is an
  * allowlist: `metadata.modelId` is absent because it is never read, not because it is
  * stripped, so a field added to the response later cannot leak through here. Citations are
- * never copied, and for a reading that graded `ok` neither is any reading text.
+ * never copied.
  *
- * A reading that graded anything else also carries its `summary` and mapped `facets`, under
- * `reading`: the signal says a facet was lost, and only the text says which one. So a passing
- * run's file holds no reading text and a failing run's file holds the readings that failed —
- * which is the trade this makes, because that file is then no longer safe to paste anywhere.
- * Every string in it still passes through `redactSecrets` in `buildVerdictFile`.
+ * Reading text — `summary` and the mapped `facets`, under `reading` — is copied for every
+ * reading that did not grade `ok`, because the signal says a facet was lost and only the text
+ * says which one, and for every faceted case whatever it graded, because the faceted signals
+ * are structural and cannot see whether a line interprets the card. So any run with a faceted
+ * case in it holds model prose, which is the trade this makes: that file is not safe to paste
+ * anywhere. Every string in it still passes through `redactSecrets` in `buildVerdictFile`.
  */
 export function verdictCaseRecordFrom(
     outcome: CaseOutcome,
@@ -185,7 +205,11 @@ export function verdictCaseRecordFrom(
     }
     record.facetCount = Array.isArray(body.facets) ? body.facets.length : 0;
 
-    if (outcome.grade.signal !== 'ok') {
+    // Every faceted case records its text, passing or not. The grader is structural and
+    // filler satisfies it, so a faceted case that graded `ok` is unverified rather than
+    // verified until someone has read whether its lines say anything about a card — which is
+    // the acceptance criterion for this feature and cannot be counted.
+    if (outcome.grade.signal !== 'ok' || expected === 'faceted') {
         const reading = readingRecordFrom(body);
 
         if (reading !== undefined) {

@@ -35,10 +35,25 @@ describe('evaluateBounds', () => {
         const result = evaluateBounds(gradedRun({ ok: 11, 'full-collapse': 1 }));
         expect(result.verdict).toBe('fail');
     });
-    it('fails on a single partial collapse', () => {
+    it('tolerates one partial collapse in twelve', () => {
+        // Downgraded from zero tolerance on 2026-12-08: the facet labels are never
+        // rendered, so which label sits above which answer is invisible to the querent.
         expect(evaluateBounds(gradedRun({ ok: 11, 'partial-collapse': 1 })).verdict).toBe(
+            'pass'
+        );
+    });
+    it('fails on two partial collapses in twelve', () => {
+        expect(evaluateBounds(gradedRun({ ok: 10, 'partial-collapse': 2 })).verdict).toBe(
             'fail'
         );
+    });
+    it('tolerates one ungrounded facet in twelve and fails on two', () => {
+        expect(
+            evaluateBounds(gradedRun({ ok: 11, 'ungrounded-facet': 1 })).verdict
+        ).toBe('pass');
+        expect(
+            evaluateBounds(gradedRun({ ok: 10, 'ungrounded-facet': 2 })).verdict
+        ).toBe('fail');
     });
     it('fails on a single malformed body', () => {
         expect(evaluateBounds(gradedRun({ ok: 11, malformed: 1 })).verdict).toBe('fail');

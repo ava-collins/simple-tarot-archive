@@ -37,6 +37,7 @@ const BOUNDS: Record<JudgedSignal, number> = {
     malformed: boundFor('malformed'),
     'full-collapse': boundFor('full-collapse'),
     'partial-collapse': boundFor('partial-collapse'),
+    'ungrounded-facet': boundFor('ungrounded-facet'),
     'fail-open': boundFor('fail-open'),
     'routing-drift': boundFor('routing-drift')
 };
