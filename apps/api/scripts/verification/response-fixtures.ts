@@ -1,4 +1,5 @@
 import type { ReadingResponse } from '../../src/readings/contracts';
+import type { CardGrounding } from './contracts';
 
 /**
  * Typed and compiled on purpose: tsconfig excludes `*.test.ts`, so a fixture declared in a
@@ -137,5 +138,91 @@ export const partialCollapseReadingWithArnInFacetText: ReadingResponse = {
             text: 'Take the offer slowly, says arn:aws:bedrock:us-east-2:123456789012:application-inference-profile/abc123.'
         },
         { id: 'money', label: 'Money', text: 'Hold your reserves.' }
+    ]
+};
+
+/**
+ * The card's own words, as a run's preflight reads them from the active bundle: the title
+ * and the orientation keyword list. Not the single-card themes — those are keyed on arcana,
+ * suit, number, and element, so they are shared by every card with the same trait and ground
+ * nothing about *this* card.
+ */
+export const fixtureGrounding: CardGrounding = {
+    vocabulary: ['The First Lantern', 'new beginnings', 'spontaneity']
+};
+
+/** Every facet line is two sentences and works from a word the card supplied. */
+export const groundedFacetedReading: ReadingResponse = {
+    readingId: 'fixture-grounded',
+    spread: 'single',
+    summary: 'An opening the card frames as a step into the unknown.',
+    positions: [position],
+    facets: [
+        {
+            id: 'work',
+            label: 'Work',
+            text: "This card's spontaneity leans toward saying yes. Treat the leap as a beginning you can still steer."
+        },
+        {
+            id: 'money',
+            label: 'Money',
+            text: 'That same spontaneity is a risk where the salary is concerned. Price the move before the offer decides it for you.'
+        },
+        {
+            id: 'self',
+            label: 'Self',
+            text: 'Beginnings ask something of the people around you as well. Say what the distance may cost before it arrives.'
+        }
+    ],
+    citations: [],
+    metadata: {
+        ...baseMetadata,
+        intentFacetCount: 3,
+        intentMode: 'faceted'
+    }
+};
+
+/**
+ * Two sentences per line and not one word of the card in any of them — the measured defect:
+ * the querent's concern restated with a hedging clause attached.
+ */
+export const ungroundedFacetedReading: ReadingResponse = {
+    readingId: 'fixture-ungrounded',
+    spread: 'single',
+    summary: 'An opening the card frames as a step into the unknown.',
+    positions: [position],
+    facets: [
+        {
+            id: 'work',
+            label: 'Work',
+            text: 'Whether to take the role may call for careful thought. Weigh what you want against what you would leave.'
+        },
+        {
+            id: 'money',
+            label: 'Money',
+            text: 'Affording the move may need a thorough review of your costs. Check that the salary covers them.'
+        },
+        {
+            id: 'self',
+            label: 'Self',
+            text: 'The distance could strain your relationship. Open and honest talk may help.'
+        }
+    ],
+    citations: [],
+    metadata: {
+        ...baseMetadata,
+        intentFacetCount: 3,
+        intentMode: 'faceted'
+    }
+};
+
+/** Grounded, but one sentence per line where the prompt asks for two to three. */
+export const thinFacetedReading: ReadingResponse = {
+    ...groundedFacetedReading,
+    readingId: 'fixture-thin',
+    facets: [
+        { id: 'work', label: 'Work', text: "The card's spontaneity leans toward yes." },
+        { id: 'money', label: 'Money', text: 'Spontaneity is a risk with money.' },
+        { id: 'self', label: 'Self', text: 'Beginnings ask something of others too.' }
     ]
 };

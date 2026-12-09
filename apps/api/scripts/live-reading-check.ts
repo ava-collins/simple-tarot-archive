@@ -19,6 +19,7 @@ import {
     type VerificationCase
 } from './verification/cases';
 import { VERIFICATION_EXIT } from './verification/constants';
+import type { CardGrounding } from './verification/contracts';
 import type { CaseOutcome } from './verification/evaluate-bounds';
 import { gradeReadingResponse } from './verification/grade-reading-response';
 import {
@@ -32,6 +33,7 @@ import { progressLine, readingStartLine } from './verification/summary';
 import {
     buildVerdictFile,
     verdictCaseRecordFrom,
+    type VerdictCard,
     type VerdictCaseRecord,
     type VerdictFile
 } from './verification/verdict-record';
@@ -220,7 +222,11 @@ async function resolveStackOutputs(): Promise<StackOutputs> {
 
 // --- Preflight: the active corpus release --------------------------------------------
 
-type Preflight = { card: ReadingItem; corpusVersion: string };
+type Preflight = {
+    card: VerdictCard;
+    corpusVersion: string;
+    item: ReadingItem;
+};
 
 /**
  * The card comes from the bundle, never from a hardcoded pair: `reading-normalizer`
@@ -228,8 +234,13 @@ type Preflight = { card: ReadingItem; corpusVersion: string };
  * exactly, so a pair that drifts from the corpus fails every reading with a 400 that
  * looks nothing like the defect being measured. Lowest index, so the choice is stable
  * across runs.
+ *
+ * `keywords` is the upright list because the run never reverses the card. It travels into
+ * the verdict file and into the grader's grounding check, which is why it is read here
+ * rather than re-derived: the words the prompt carries and the words the grade is measured
+ * against have to be the same list.
  */
-function cardItemFrom(bundle: ComposerBundleV2): ReadingItem {
+function verdictCardFrom(bundle: ComposerBundleV2): VerdictCard {
     const [chosen] = Object.values(bundle.cardsById)
         .filter(card => Number.isInteger(card.index) && card.name.length > 0)
         .sort((left, right) => left.index - right.index);
@@ -243,6 +254,7 @@ function cardItemFrom(bundle: ComposerBundleV2): ReadingItem {
     return {
         cardIndex: chosen.index,
         cardName: chosen.name,
+        keywords: [chosen.title, ...chosen.uprightKeywords],
         position: CARD_POSITION,
         reversed: false
     };
@@ -284,7 +296,18 @@ async function runPreflight(outputs: StackOutputs): Promise<Preflight> {
         );
     }
 
-    return { card: cardItemFrom(bundle), corpusVersion: pointer.corpusVersion };
+    const card = verdictCardFrom(bundle);
+
+    return {
+        card,
+        corpusVersion: pointer.corpusVersion,
+        item: {
+            cardIndex: card.cardIndex,
+            cardName: card.cardName,
+            position: card.position,
+            reversed: card.reversed
+        }
+    };
 }
 
 // --- The API child process -----------------------------------------------------------
@@ -666,6 +689,8 @@ function createConfigurationGuard() {
 type CaseContext = {
     baseUrl: string;
     card: ReadingItem;
+    /** The card's own words, so a faceted reading can be graded for card grounding. */
+    grounding: CardGrounding;
     guard: { assert(status: number, body: unknown): void };
 };
 
@@ -715,7 +740,11 @@ async function runCase(
             body: result.body,
             outcome: {
                 caseId: verificationCase.caseId,
-                grade: gradeReadingResponse(result.body, verificationCase.expected),
+                grade: gradeReadingResponse(
+                    result.body,
+                    verificationCase.expected,
+                    context.grounding
+                ),
                 kind: 'graded'
             }
         };
@@ -797,7 +826,7 @@ const childOutputReport = (): string =>
 async function runLiveCheck(args: HarnessArguments): Promise<number> {
     const startedAt = new Date().toISOString();
     const outputs = await resolveStackOutputs();
-    const { card, corpusVersion } = await runPreflight(outputs);
+    const { card, corpusVersion, item } = await runPreflight(outputs);
 
     // Nothing is spawned after an interrupt that arrived during the preflight.
     throwIfInterrupted();
@@ -813,7 +842,8 @@ async function runLiveCheck(args: HarnessArguments): Promise<number> {
 
         const context: CaseContext = {
             baseUrl,
-            card,
+            card: item,
+            grounding: { vocabulary: card.keywords },
             guard: createConfigurationGuard()
         };
         const plan = casePlanFor(args.runs);
@@ -855,6 +885,7 @@ async function runLiveCheck(args: HarnessArguments): Promise<number> {
 
         const report = reportFor({
             baseUrl,
+            card,
             cases,
             childOutput: child?.output(),
             corpusVersion,

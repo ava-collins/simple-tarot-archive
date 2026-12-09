@@ -3,15 +3,77 @@ import { gradeReadingResponse } from './grade-reading-response';
 import {
     facetedReading,
     failOpenReading,
+    fixtureGrounding,
     fullCollapseReading,
+    groundedFacetedReading,
     guidanceReading,
     partialCollapseReading,
+    thinFacetedReading,
+    ungroundedFacetedReading,
     wildcardReading
 } from './response-fixtures';
 
 describe('gradeReadingResponse', () => {
     it('grades a complete faceted reading ok', () => {
         expect(gradeReadingResponse(facetedReading, 'faceted').signal).toBe('ok');
+    });
+    it('grades a card-grounded faceted reading ok', () => {
+        expect(
+            gradeReadingResponse(groundedFacetedReading, 'faceted', fixtureGrounding)
+                .signal
+        ).toBe('ok');
+    });
+    it('grades facet lines with none of the card in them ungrounded', () => {
+        const grade = gradeReadingResponse(
+            ungroundedFacetedReading,
+            'faceted',
+            fixtureGrounding
+        );
+
+        expect(grade.signal).toBe('ungrounded-facet');
+        expect(grade.detail).toBe(
+            "A facet line shares no word with the card's own keywords or title."
+        );
+    });
+    it('grades a one-sentence facet line ungrounded, and says which fault it is', () => {
+        const grade = gradeReadingResponse(
+            thinFacetedReading,
+            'faceted',
+            fixtureGrounding
+        );
+
+        expect(grade.signal).toBe('ungrounded-facet');
+        expect(grade.detail).toBe(
+            'A facet line is shorter than the two sentences the prompt requires.'
+        );
+    });
+    it('grades grounding before partial collapse', () => {
+        // Deliberate: on the paid runs of 2026-12-08 six or seven faceted readings in ten
+        // collapsed partially, so grounding placed second would be masked on exactly the
+        // readings most in need of it.
+        const grade = gradeReadingResponse(
+            {
+                ...ungroundedFacetedReading,
+                facets: ungroundedFacetedReading.facets?.slice(0, 2)
+            },
+            'faceted',
+            fixtureGrounding
+        );
+
+        expect(grade.signal).toBe('ungrounded-facet');
+    });
+    it('cannot grade grounding when no card vocabulary is supplied', () => {
+        expect(gradeReadingResponse(ungroundedFacetedReading, 'faceted').signal).toBe(
+            'ok'
+        );
+    });
+    it('never grades a non-faceted reading ungrounded', () => {
+        expect(
+            gradeReadingResponse(guidanceReading, 'guidance', fixtureGrounding).signal
+        ).toBe('ok');
+        expect(
+            gradeReadingResponse(wildcardReading, 'wildcard', fixtureGrounding).signal
+        ).toBe('ok');
     });
     it('grades intentFallback with faceted mode a full collapse', () => {
         expect(gradeReadingResponse(fullCollapseReading, 'faceted').signal).toBe(

@@ -133,7 +133,7 @@ describe('createDeterministicSingleCardGenerator', () => {
         expect(harness.analyze).toHaveBeenCalledWith(QUESTION, 'request-123');
         expect(harness.converseCalls).toHaveLength(1);
         expect(harness.converseCalls[0]?.prompt.user).toContain(
-            '<facet id="facet-1">'
+            '<question id="facet-1">'
         );
         expect(harness.converseCalls[0]?.options?.inference).toEqual({
             maxTokens: MAX_FACETED_GENERATION_TOKENS,

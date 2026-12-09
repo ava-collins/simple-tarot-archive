@@ -5,7 +5,7 @@ Two commands check the intent-aware single-card reading, and they answer differe
 | Command | Answers | Cost | Where it runs |
 |---|---|---|---|
 | `yarn verify` | Does the repository build, lint and pass its tests, and is every suite still part of that run? | Free, offline | Locally and in CI on every pull request |
-| `yarn verify:live` | Does the deployed Bedrock pipeline still produce well-formed, correctly routed, uncollapsed faceted readings? | Real Bedrock spend | Locally, by hand, never in CI |
+| `yarn verify:live` | Does the deployed Bedrock pipeline still produce well-formed, correctly routed faceted readings whose answers interpret the drawn card? | Real Bedrock spend | Locally, by hand, never in CI |
 
 `yarn verify` is the gate. `yarn verify:live` is a measurement taken against a real model, and it
 is deliberately kept out of every automated path so the cheap check can never turn into the
@@ -13,7 +13,7 @@ expensive one.
 
 - [`yarn verify`](#yarn-verify)
 - [`yarn verify:live`](#yarn-verifylive)
-- [The five signals and their bounds](#the-five-signals-and-their-bounds)
+- [The signals and their bounds](#the-signals-and-their-bounds)
 - [Exit statuses](#exit-statuses)
 - [The verdict file](#the-verdict-file)
 - [AWS prerequisites and cost](#aws-prerequisites-and-cost)
@@ -166,7 +166,7 @@ the redactor would not remove them.
 503 means nothing about facet collapse was measured, so the run reports exit 2. That is correct,
 and it makes `--runs 1` unsuitable for a cheap pass or fail.
 
-## The five signals and their bounds
+## The signals and their bounds
 
 Every graded response gets exactly one signal, first match winning. The grader is
 [`grade-reading-response.ts`](../apps/api/scripts/verification/grade-reading-response.ts), the
@@ -179,17 +179,47 @@ are described in
 |---|---|---|
 | `malformed` | The response lacks the fields the contract promises (no intent mode, inconsistent facet count, facets without a count, and similar) | None allowed |
 | `full-collapse` | A faceted reading that fell back to a single paragraph (`intentFallback` with mode `faceted`) | None allowed |
-| `partial-collapse` | A faceted reading that mapped fewer facets than the analysis found | None allowed |
+| `partial-collapse` | A faceted reading that mapped fewer facets than the analysis found | 10% of graded readings, minimum one |
+| `ungrounded-facet` | A faceted reading with a facet line that shares no word with the card's own keywords or title, or that is shorter than two sentences | 10% of graded readings, minimum one |
 | `fail-open` | The classification failed open to guidance (`intentFallback` with mode `guidance`) | 10% of graded readings, minimum one |
 | `routing-drift` | The reading routed to an intent mode other than the one the case expects | 10% of graded readings, minimum one |
 
 A response that is not any of these is `ok`.
 
-**The grader is purely structural.** It compares the number of facets the response rendered against
-the number the analysis reported, and checks the fields exist. It never reads the facet text, so
-three lines that each restate all three concerns grade `ok`. The collapse this harness was built to
-catch is structural, which makes that the right design, but a `pass` does not mean the facets were
-substantively distinct.
+**`partial-collapse` is tolerated, not zero-tolerance, and that is deliberate.** It fires when
+fewer lines came back than concerns were analysed, and what the querent sees of that is nothing:
+the facet labels are never rendered — `facets` reaches
+[`single-card-view.ts`](../packages/hooks/src/readings/single-card-view.ts) and no screen reads a
+label — and [`response-mapper.ts`](../apps/api/src/readings/response-mapper.ts) joins the facet
+texts into one block for display. So the signal mostly measures which label sits above which
+answer, which nobody sees, and it is what failed both paid runs of 2026-12-08. It stays counted,
+because a concern genuinely left unanswered is a coverage failure and coverage is the whole reason
+the question is split up.
+
+**`ungrounded-facet` is the only signal that reads the text, and it reads it crudely.** The driver
+passes the grader the card's own words — its title and its orientation keyword list, the only
+card-specific material the generation prompt carries — and a faceted reading earns the signal when
+any facet line shares no word with that list, or falls short of two sentences. The two conditions
+are one failure seen from two sides, told apart by `detail`: the defect it was built for was facet
+lines that restated the concern with a hedging clause attached, one sentence long, with no card
+content in them at all.
+
+It is checked **before** `partial-collapse`, which inverts their severities on purpose: on the runs
+of 2026-12-08 six or seven faceted readings in ten collapsed partially, so grounding placed second
+would have been masked on exactly the readings most in need of it.
+
+The single-card themes are **not** part of that vocabulary. `singleCardThemesFor` in
+[`card-composer.ts`](../apps/api/src/composer/card-composer.ts) keys them on the card's arcana,
+suit, number and element, so every card sharing one of those traits gets the same sentence: an
+answer grounded only in a theme would read the same way had a different card of the same suit been
+drawn, which is the thing being measured.
+
+**Every other check is purely structural, and a word-overlap check is a weak proxy.** The rest of
+the grader compares the number of facets the response rendered against the number the analysis
+reported and checks the fields exist. `ungrounded-facet` catches a line with none of the card in
+it; it cannot tell a line that *uses* a keyword from one that merely *contains* it, and a paraphrase
+("a fresh start" for "new beginnings") scores zero against it. That is why it is tolerated rather
+than zero-tolerance, and why a `pass` still has to be read.
 
 **The floor-of-one rule.** The tolerated signals are allowed `max(1, floor(graded * 0.10))`
 occurrences, so one occurrence is always inside the bound whatever the run size. A reading that
@@ -241,7 +271,7 @@ Exit 2 is raised by:
 - **the facet breadth could not be measured**, which has three causes, each with its own message:
   - every graded faceted reading came back with `intentFacetCount <= 1`;
   - more of them did than the tolerated share allows (`max(1, floor(measured * 0.10))`, see
-    [the signals](#the-five-signals-and-their-bounds));
+    [the signals](#the-signals-and-their-bounds));
   - no faceted reading produced a gradeable response at all, for example because every one failed
     at 429 or 503.
 
@@ -284,6 +314,11 @@ and the run keeps the exit status it earned.
 The file is one JSON object:
 
 - `startedAt`, `finishedAt`, `baseUrl`, `stackName`, `corpusVersion`, `runs`;
+- `card`: the card every reading in the run was built from — `cardIndex`, `cardName`, `position`,
+  `reversed`, and `keywords`, the orientation keyword list the `ungrounded-facet` signal is
+  measured against. A file whose purpose is judging whether a reading reflects a card has to say
+  which card; before this it had to be inferred from the driver's card selection and the deck
+  contract in [`packages/cards/README.md`](../packages/cards/README.md);
 - `cases`: one record per reading, in the order sent, each with `caseId`, `expected`, `signal`
   (a reading signal, or `infrastructure`), and where available `detail`, `intentMode`,
   `intentFacetCount`, `facetCount`, `httpStatus` and `reading`;
@@ -301,18 +336,21 @@ The shape is `VerdictFile` in
 from an allowlist of fields, copied one at a time: citations and `metadata.modelId` are never
 copied, and nothing is spread, so a field the response gains later cannot arrive here with it.
 
-**`reading` is the one field that carries reading text, and only for a reading that failed.** A
-case that graded `ok` has none. A case that graded anything else carries `reading.summary` and
+**`reading` is the one field that carries reading text.** It is present for every reading that did
+not grade `ok`, and for every faceted case whatever it graded. It carries `reading.summary` and
 `reading.facets` — the mapped facets as the response returned them, `id`, `label` and `text` each,
 in order. The facet list is all or nothing: a ragged list is what earns `malformed`, and `detail`
 describes it rather than the file reproducing the entries that happened to be well formed.
 
-Two consequences:
+Three consequences:
 
-- **A passing run's file holds no reading text. A failing run's file holds the readings that
-  failed.** That text is model prose grounded in the private corpus, so a failing verdict file is
-  not safe to paste into an issue, a pull request or a chat without reading it first. The directory
-  is git-ignored, which stops it being committed, not shared.
+- **Any run with a faceted case in it holds model prose.** That text is grounded in the private
+  corpus, so a verdict file is not safe to paste into an issue, a pull request or a chat without
+  reading it first. The directory is git-ignored, which stops it being committed, not shared. So
+  does `card.keywords`, which is corpus content too.
+- **A faceted case that graded `ok` is unverified, not verified.** Whether a facet line interprets
+  the card is the acceptance criterion for the feature and only `ungrounded-facet` looks at it at
+  all, crudely. The text is in the file so that judgement can be made by reading.
 - **The counts alone cannot diagnose a partial collapse, which is why this field exists.** See
   [Reading a failing run](#reading-a-failing-run).
 
@@ -357,22 +395,29 @@ were asked for, and that happens two ways:
   is still dropped. This is the worse fault: not a gap, a mislabelled answer.
 
 The grader cannot distinguish them — it is structural and never reads the text (see
-[The five signals and their bounds](#the-five-signals-and-their-bounds)). `reading` is what
+[The signals and their bounds](#the-signals-and-their-bounds)). `reading` is what
 distinguishes them. Read `reading.summary` first: the merge can be into line one, in which case
 every facet is shifted and the summary is carrying an answer. Then read each `reading.facets` entry
 and ask whether its `text` answers the concern its `label` names.
 
 **The same reading applies to a pass.** A run where the model answers every concern with three
-restatements of the whole question grades `ok` on every case, because three lines is three lines.
-Nothing in this harness measures whether the facets say different things.
+restatements of the whole question grades `ok` on every case unless `ungrounded-facet` catches it,
+and it only catches a line with none of the card's own words in it. Nothing in this harness measures
+whether the facets say different things.
+
+**For `ungrounded-facet`, read `reading.facets` against `card.keywords`.** Ask of each entry the
+question the signal approximates and cannot answer: could this text have been written had a
+different card been drawn? A line that names a keyword in passing and then gives general advice
+satisfies the signal and fails the question.
 
 **Fixing before reading risks trading a visible fault for an invisible one.** The grader counts
 facets, so filler satisfies it: an instruction that makes the model emit the missing line will turn
 the run green whether the line answers the concern or pads it. Read the text, decide which of the
 two faults you have, then change the prompt in
 [`prompt-builder.ts`](../apps/api/src/composer/prompt-builder.ts) — where
-`FACETED_SINGLE_CARD_SYSTEM_PROMPT` already forbids both joining concerns into one line and
-stretching the card to cover a concern it cannot speak to.
+`FACETED_SINGLE_CARD_SYSTEM_PROMPT` already forbids joining concerns into one line, stretching the
+card to cover a concern it cannot speak to, answering a listed question with guidance that would
+read the same way had a different card been drawn, and spending line 1 on a listed question.
 
 ## AWS prerequisites and cost
 

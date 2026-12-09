@@ -89,6 +89,13 @@ const inputFor = (
     overrides: Partial<ReportInput> = {}
 ): ReportInput => ({
     baseUrl: 'http://127.0.0.1:41234',
+    card: {
+        cardIndex: 0,
+        cardName: 'Dawn Keeper',
+        keywords: ['The First Lantern', 'beginnings', 'courage'],
+        position: 'guidance',
+        reversed: false
+    },
     cases: entries.map(entry =>
         verdictCaseRecordFrom(entry.outcome, entry.expected, entry.body)
     ),
@@ -367,6 +374,7 @@ describe('reportFor', () => {
 
         expect(file).toMatchObject({
             baseUrl: input.baseUrl,
+            card: input.card,
             corpusVersion: input.corpusVersion,
             finishedAt: input.finishedAt,
             runs: input.runs,

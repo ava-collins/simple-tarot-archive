@@ -3,6 +3,7 @@ import { evaluateBounds, type CaseOutcome } from './evaluate-bounds';
 import { facetBreadthAbort, interruptedAfterReadingsLine, summaryFor } from './summary';
 import {
     runOutcomeFrom,
+    type VerdictCard,
     type VerdictCaseRecord,
     type VerdictFile
 } from './verdict-record';
@@ -25,6 +26,8 @@ export type ReportLine = { stream: ReportStream; text: string };
 
 export type ReportInput = {
     baseUrl: string;
+    /** The card every reading in the run was built from. */
+    card: VerdictCard;
     cases: VerdictCaseRecord[];
     /** `undefined` when no child was spawned, i.e. under `--base-url`. */
     childOutput: string | undefined;
@@ -70,6 +73,7 @@ export function reportFor(input: ReportInput): Report {
     const breadthFailure = facetBreadthAbort(input.cases);
     const file: VerdictFile = {
         baseUrl: input.baseUrl,
+        card: input.card,
         cases: input.cases,
         corpusVersion: input.corpusVersion,
         finishedAt: input.finishedAt,

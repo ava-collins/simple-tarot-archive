@@ -24,13 +24,27 @@ describe('verdictCaseRecordFrom', () => {
         expect(JSON.stringify(record)).not.toMatch(/arn:aws/);
         expect(record).not.toHaveProperty('modelId');
     });
-    it('carries no reading text for a reading that graded ok', () => {
+    it('records reading text for a faceted case that graded ok', () => {
+        // The faceted signals are structural and filler satisfies them, so a passing
+        // faceted case is unverified until someone reads whether its lines interpret the
+        // card. That judgement cannot be counted, so the text has to be in the file.
         const record = verdictCaseRecordFrom(
             { kind: 'graded', caseId: 'faceted-1', grade: { signal: 'ok' } },
             'faceted',
             facetedReading
         );
+
+        expect(record.reading?.summary).toBe(facetedReading.summary);
+        expect(record.reading?.facets).toEqual(facetedReading.facets);
+    });
+    it('carries no reading text for a non-faceted case that graded ok', () => {
+        const record = verdictCaseRecordFrom(
+            { kind: 'graded', caseId: 'guidance', grade: { signal: 'ok' } },
+            'guidance',
+            facetedReading
+        );
         const serialized = JSON.stringify(record);
+
         expect(serialized).not.toContain(facetedReading.summary);
         expect(serialized).not.toContain(
             facetedReading.facets?.[0]?.text ?? 'facet text'
